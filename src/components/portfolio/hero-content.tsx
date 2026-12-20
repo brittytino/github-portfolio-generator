@@ -150,7 +150,7 @@ export function HeroContent({ session }: { session: any }) {
                   <div className="h-3 w-3 rounded-full bg-[#27C93F] border border-black/10" />
                 </div>
                 <div className="mx-auto flex h-7 w-[60%] items-center justify-center rounded-md bg-zinc-100/80 text-[11px] font-medium text-zinc-500 dark:bg-black/50 dark:text-zinc-400 shadow-inner">
-                  portfolio.tinobritty.me/yourname
+                  portfolio.tinobritty.in/yourname
                 </div>
               </div>
               

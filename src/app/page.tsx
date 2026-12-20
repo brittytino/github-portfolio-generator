@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import { HeroContent } from "@/components/portfolio/hero-content";
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://portfolio.tinobritty.me";
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://portfolio.tinobritty.in";
 
 export const metadata: Metadata = {
   title: "Free Portfolio Generator for Developers",

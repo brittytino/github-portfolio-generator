@@ -12,7 +12,7 @@ import {
   getUserByUsername
 } from "@/lib/repositories";
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://portfolio.tinobritty.me";
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://portfolio.tinobritty.in";
 
 type PortfolioBundle = {
   user: Awaited<ReturnType<typeof getUserByUsername>>;

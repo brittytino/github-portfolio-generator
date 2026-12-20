@@ -6,7 +6,7 @@ DevfolioX is a production-ready multi-user portfolio generator platform built wi
 
 Users sign in with GitHub, edit their profile and projects, and publish a public portfolio route at:
 
-- https://portfolio.tinobritty.me/[username]
+- https://portfolio.tinobritty.in/[username]
 
 This repository is free-tier friendly and designed for student scale.
 

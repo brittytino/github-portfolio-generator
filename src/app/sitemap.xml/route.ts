@@ -7,7 +7,7 @@ type PublishedPortfolioRow = {
   updated_at: string;
 };
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://portfolio.tinobritty.me";
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://portfolio.tinobritty.in";
 
 export async function GET() {
   const staticUrls = [
