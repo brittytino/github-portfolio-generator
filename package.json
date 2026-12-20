@@ -41,7 +41,7 @@
     "@types/react-dom": "^19.2.3",
     "autoprefixer": "^10.4.20",
     "dotenv": "^16.4.5",
-    "eslint": "^8.57.1",
+    "eslint": "^10.17.0",
     "eslint-config-next": "^16.2.10",
     "png-to-ico": "^3.0.1",
     "postcss": "^8.4.47",
