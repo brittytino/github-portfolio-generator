@@ -32,7 +32,7 @@ export function DeployControls({
   const [pending, startTransition] = useTransition();
 
   const liveUrl = useMemo(
-    () => `https://portfolio.tinobritty.me/${username}`,
+    () => `https://portfolio.tinobritty.in/${username}`,
     [username]
   );
 

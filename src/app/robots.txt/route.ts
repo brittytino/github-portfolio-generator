@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://portfolio.tinobritty.me";
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://portfolio.tinobritty.in";
 
 export function GET() {
   const body = [
