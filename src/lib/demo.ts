@@ -9,7 +9,7 @@ export function getDemoView(template: TemplateId, paletteId: string): PortfolioV
     name: "Amara Lindqvist",
     headline: "Backend engineer who likes small, fast services",
     bio: "I build data-heavy backends and the tools teams use to run them. Lately that means Go, Postgres and a lot of careful profiling. I write about what I learn and maintain two small open source libraries.",
-    avatarUrl: "",
+    avatarUrl: "/demo/avatar.svg",
     location: "Gothenburg, Sweden",
     email: "amara@example.com",
     links: {
@@ -21,9 +21,9 @@ export function getDemoView(template: TemplateId, paletteId: string): PortfolioV
     resumeUrl: "https://example.com/resume",
     skills: ["Go", "TypeScript", "PostgreSQL", "Redis", "Docker", "GraphQL", "React", "Python"],
     projects: [
-      { id: "1", title: "Tidewatch", description: "Streams harbour sensor readings into one dashboard and warns crews before the water level becomes a problem.", githubUrl: "https://github.com", liveUrl: "https://example.com", imageUrl: "", tech: ["Go", "PostgreSQL", "React"], stars: 412, featured: true },
+      { id: "1", title: "Tidewatch", description: "Streams harbour sensor readings into one dashboard and warns crews before the water level becomes a problem.", githubUrl: "https://github.com", liveUrl: "https://example.com", imageUrl: "/demo/tidewatch.svg", tech: ["Go", "PostgreSQL", "React"], stars: 412, featured: true },
       { id: "2", title: "Quillbox", description: "A plain-text notebook that syncs through any Git remote, so your notes stay yours.", githubUrl: "https://github.com", liveUrl: "", imageUrl: "", tech: ["TypeScript", "Node.js"], stars: 138, featured: false },
-      { id: "3", title: "Parcel Atlas", description: "Route planner for bike couriers that prefers flat streets over short ones.", githubUrl: "https://github.com", liveUrl: "https://example.com", imageUrl: "", tech: ["Python", "Redis"], stars: 57, featured: false },
+      { id: "3", title: "Parcel Atlas", description: "Route planner for bike couriers that prefers flat streets over short ones.", githubUrl: "https://github.com", liveUrl: "https://example.com", imageUrl: "/demo/parcel-atlas.svg", tech: ["Python", "Redis"], stars: 57, featured: false },
       { id: "4", title: "pgquiet", description: "Finds the Postgres indexes nobody uses and explains what dropping each one would cost.", githubUrl: "https://github.com", liveUrl: "", imageUrl: "", tech: ["Go", "PostgreSQL"], stars: 903, featured: false }
     ],
     experience: [

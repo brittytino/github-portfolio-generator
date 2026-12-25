@@ -10,8 +10,11 @@ free plans or on your own machine.
 
 **Design**
 
-- 14 templates: Cinematic, Bento, Editorial, Executive, Monolith, Atelier, Terminal, Code Editor,
+- 20 templates. Two contain a playable game (Pixel Quest, Neon Arcade), four are interactive scenes or
+  picture-led (Space Explorer, Collector Deck, Project City, Prism Studio), and the rest are classic layouts:
+  Cinematic, Bento, Editorial, Executive, Monolith, Atelier, Terminal, Code Editor,
   Career Timeline, Front Page, Split Screen, Minimal, Retro Desktop and Project Showcase
+- Generated artwork for every project without a screenshot, colored by the palette and stable per title
 - 12 color palettes, a custom accent color and 4 font choices, all of which work with every template
 - Light and dark mode, live preview with your own content, public gallery at `/templates`
 - Reorder or hide sections
@@ -99,7 +102,8 @@ adds what is missing and can be run repeatedly. The app reports an error instead
 ### Adding a template
 
 1. Add an entry to `TEMPLATES` and `DEMO_PALETTES` in `src/lib/templates.ts`.
-2. Write the component in `src/components/portfolio/modern-templates.tsx`. It receives a `PortfolioView`, in
+2. Write the component in `src/components/portfolio/modern-templates.tsx`, or `game-templates.tsx` for
+   illustrated ones (drawings live in `art/`, games in `games/`). It receives a `PortfolioView`, in
    which hidden sections are already empty and links are already checked.
 3. Register it in `src/components/portfolio/public-portfolio-template.tsx`. TypeScript reports a missing entry.
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ExternalLink, FileDown, Github, Linkedin, Mail, MapPin, Sparkles, Star, UserRound } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 
+import { ProjectArt } from "@/components/portfolio/art/project-art";
 import { ContactFormCard } from "@/components/portfolio/contact-form-card";
 import { SocialIcon } from "@/components/portfolio/social-icon";
 import { TechPill } from "@/components/portfolio/tech-pill";
@@ -54,7 +55,7 @@ export function SectionTitle({ title, description }: { title: string; descriptio
 
 export function ProjectImage({ project, className }: { project: ProjectView; className?: string }) {
   if (!project.imageUrl) {
-    return null;
+    return <ProjectArt title={project.title} tech={project.tech} className={className} />;
   }
   return (
     // Owners can link an image from any host, which next/image would have to allow-list.
@@ -499,11 +500,9 @@ export function ProjectsList({ projects }: { projects: ProjectView[] }) {
     <section id="projects" className="space-y-6 lg:space-y-8">
       <SectionTitle title="Projects" description="Clean, timeline-like presentation of project work." />
       <div className="space-y-4 md:space-y-6">
-        {projects.map((project, index) => (
+        {projects.map((project) => (
           <Card key={project.id} className="glass grid gap-4 border-border/60 bg-surface/50 p-6 shadow-sm transition-colors hover:bg-surface/80 md:grid-cols-[auto_1fr_auto] md:items-center lg:p-8">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-border bg-surface text-base font-bold text-primary shadow-sm">
-              {(index + 1).toString().padStart(2, "0")}
-            </div>
+            <ProjectImage project={project} className="rounded-xl md:w-52" />
 
             <div className="overflow-hidden">
               <h3 className="truncate font-heading text-xl font-bold tracking-tight md:text-2xl">{project.title} <Stars count={project.stars} /></h3>

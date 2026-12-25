@@ -40,3 +40,9 @@ export function readableOn(hex: string) {
   const value = luminance(hex);
   return (value + 0.05) / 0.05 >= 1.05 / (value + 0.05) ? "#000000" : "#ffffff";
 }
+
+/** `hex` with its hue turned by `degrees`, as an HSL triple. */
+export function rotateHue(hex: string, degrees: number) {
+  const [hue, ...rest] = hexToHsl(hex).split(" ");
+  return [(Number(hue) + degrees) % 360, ...rest].join(" ");
+}

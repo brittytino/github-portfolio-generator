@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { hexToHsl, readableOn } from "@/lib/color";
+import { hexToHsl, readableOn, rotateHue } from "@/lib/color";
 import { toBackup, toJsonResume, toReadme, toStaticHtml } from "@/lib/exporters";
 import { jsonLd } from "@/lib/json-ld";
 import { buildPortfolioView, getChecklist } from "@/lib/portfolio-view";
@@ -48,6 +48,13 @@ describe("templates", () => {
     for (const template of TEMPLATES) {
       expect(PALETTES.map((palette) => palette.id)).toContain(DEMO_PALETTES[template.id]);
     }
+  });
+});
+
+describe("supporting colors", () => {
+  it("turns the hue and wraps past 360", () => {
+    expect(rotateHue("#ff0000", 200)).toBe("200 100% 50%");
+    expect(rotateHue("#0000ff", 200)).toBe("80 100% 50%");
   });
 });
 

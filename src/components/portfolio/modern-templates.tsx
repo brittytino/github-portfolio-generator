@@ -21,10 +21,10 @@ import type { SectionKey } from "@/lib/validation";
 
 const link = "underline decoration-primary decoration-2 underline-offset-4 hover:text-primary";
 
-type Blocks = Partial<Record<SectionKey, ReactNode>>;
-type Wrap = (id: SectionKey, title: string, children: ReactNode) => ReactNode;
+export type Blocks = Partial<Record<SectionKey, ReactNode>>;
+export type Wrap = (id: SectionKey, title: string, children: ReactNode) => ReactNode;
 
-function ProjectLinks({ project }: { project: ProjectView }) {
+export function ProjectLinks({ project }: { project: ProjectView }) {
   if (!project.liveUrl && !project.githubUrl) {
     return null;
   }
@@ -54,7 +54,7 @@ function Company({ name, url }: { name: string; url: string }) {
   );
 }
 
-function Availability({ view }: TemplateProps) {
+export function Availability({ view }: TemplateProps) {
   return view.settings.availability ? (
     <p className="inline-flex items-center gap-2 text-sm font-medium">
       <span className="h-2 w-2 rounded-full bg-green-500" aria-hidden />
@@ -63,7 +63,7 @@ function Availability({ view }: TemplateProps) {
   ) : null;
 }
 
-function SocialLinks({ view, className }: { view: PortfolioView; className?: string }) {
+export function SocialLinks({ view, className }: { view: PortfolioView; className?: string }) {
   return (
     <ul className={cn("flex flex-wrap gap-x-5 gap-y-2 text-sm", className)}>
       {view.email ? (
@@ -89,7 +89,7 @@ function SocialLinks({ view, className }: { view: PortfolioView; className?: str
  * Unstyled content for every section except projects. Each template passes `wrap`
  * to give sections its own heading and frame, and overrides blocks it draws itself.
  */
-function textBlocks(view: PortfolioView, wrap: Wrap): Blocks {
+export function textBlocks(view: PortfolioView, wrap: Wrap): Blocks {
   return {
     experience:
       view.experience.length > 0 &&
@@ -566,7 +566,7 @@ export function NewspaperTemplate({ view }: TemplateProps) {
             projects: lead && (
               <section id="projects">
                 <h2 className="sr-only">Projects</h2>
-                <article className={cn("gap-8 pb-10", lead.imageUrl && "grid md:grid-cols-2")}>
+                <article className={"grid gap-8 pb-10 md:grid-cols-2"}>
                   <ProjectImage project={lead} className="border border-foreground" />
                   <div>
                     <h3 className="text-4xl font-bold leading-tight md:text-5xl">{lead.title}</h3>
@@ -836,16 +836,7 @@ export function ShowcaseTemplate({ view }: TemplateProps) {
                 {view.projects.map((project, index) => (
                   <article key={project.id} className="grid items-center gap-8 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
                     <div className={cn("overflow-hidden rounded-2xl bg-surface", index % 2 === 1 && "lg:order-2")}>
-                      {project.imageUrl ? (
-                        <ProjectImage project={project} />
-                      ) : (
-                        <div
-                          aria-hidden
-                          className="grid aspect-video place-items-center bg-primary font-heading text-[8rem] font-black leading-none text-primary-foreground md:text-[12rem]"
-                        >
-                          {project.title.charAt(0).toUpperCase()}
-                        </div>
-                      )}
+                      <ProjectImage project={project} />
                     </div>
                     <div>
                       <h3 className="flex flex-wrap items-center gap-3 font-heading text-3xl font-bold tracking-tight md:text-4xl">

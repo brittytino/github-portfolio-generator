@@ -1,13 +1,12 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { auth, getGitHubToken } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { getGitHubProfile, getGitHubRepos, GitHubError, type GitHubRepo } from "@/lib/github";
 import { getChecklist } from "@/lib/portfolio-view";
-import { portfolioTag } from "@/lib/published";
 import { getProjectsByUserId, getUserByGithubId } from "@/lib/repositories";
 import { LINK_KEYS } from "@/lib/socials";
 import {
@@ -31,7 +30,7 @@ const fail = (message: string): ActionResult => ({ ok: false, message });
 
 type AuthedUser = NonNullable<Awaited<ReturnType<typeof getUserByGithubId>>>;
 
-/** Auth, error handling and cache refresh shared by every mutation. */
+/** Auth, error handling and dashboard refresh shared by every mutation. */
 async function mutate(run: (user: AuthedUser) => Promise<ActionResult>): Promise<ActionResult> {
   try {
     const session = await auth();
@@ -42,7 +41,6 @@ async function mutate(run: (user: AuthedUser) => Promise<ActionResult>): Promise
 
     const result = await run(user);
     if (result.ok) {
-      updateTag(portfolioTag(user.username));
       revalidatePath("/dashboard", "layout");
     }
     return result;

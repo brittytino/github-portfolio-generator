@@ -345,6 +345,53 @@ body {
   background-image: radial-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 1px);
 }
 
+/* Illustrated and playable templates */
+@keyframes orbit { to { transform: rotate(calc(var(--turn) + 360deg)); } }
+@keyframes orbit-upright { to { transform: rotate(calc(-360deg - var(--turn))); } }
+@keyframes bob { 50% { transform: translateY(-14px) rotate(2deg); } }
+@keyframes drift { 50% { transform: translateX(80px); } }
+@keyframes city-drive { to { transform: translate(-440px, 220px); } }
+
+.orbit { transform: rotate(var(--turn)); animation: orbit linear infinite; }
+.orbit-upright { transform: rotate(calc(-1 * var(--turn))); animation: orbit-upright linear infinite; }
+.solar:has(a:hover, a:focus-visible) :is(.orbit, .orbit-upright) { animation-play-state: paused; }
+.float-slow { animation: bob 7s ease-in-out infinite; }
+.float-slower { animation: bob 11s ease-in-out infinite; }
+.cloud { animation: drift ease-in-out infinite; }
+.city-car { animation: city-drive 14s linear infinite; }
+.city-building { transition: transform 0.25s; }
+.city-building:is(:hover, :focus-visible) { transform: translateY(-10px); }
+
+.holo-scene { aspect-ratio: 5 / 7; perspective: 1100px; }
+.holo-card {
+  --rx: calc((0.5 - var(--y, 0.5)) * 22deg);
+  --ry: calc((var(--x, 0.5) - 0.5) * 22deg);
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.35s ease-out;
+}
+.holo-card[data-flipped="true"] { transform: rotateX(var(--rx)) rotateY(calc(180deg + var(--ry))); }
+.holo-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 8px solid white;
+  border-radius: 1.5rem;
+  backface-visibility: hidden;
+  box-shadow: 0 24px 50px -18px rgb(0 0 0 / 0.6);
+}
+.holo-back { transform: rotateY(180deg); }
+.holo-foil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background:
+    radial-gradient(circle at calc(var(--x, 0.3) * 100%) calc(var(--y, 0.2) * 100%), rgb(255 255 255 / 0.9), transparent 45%),
+    linear-gradient(calc(115deg + var(--x, 0.5) * 60deg), #ff5c9d, #ffd76e, #6effc4, #5cb3ff, #c77dff, #ff5c9d);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

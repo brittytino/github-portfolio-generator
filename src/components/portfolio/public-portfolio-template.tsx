@@ -9,6 +9,14 @@ import {
   SwipeTemplate
 } from "@/components/portfolio/classic-templates";
 import {
+  ArcadeTemplate,
+  CityTemplate,
+  CosmosTemplate,
+  DeckTemplate,
+  PrismTemplate,
+  QuestTemplate
+} from "@/components/portfolio/game-templates";
+import {
   IdeTemplate,
   MinimalTemplate,
   NewspaperTemplate,
@@ -19,15 +27,21 @@ import {
   TimelineTemplate
 } from "@/components/portfolio/modern-templates";
 import { Footer, Topbar, type TemplateProps } from "@/components/portfolio/sections";
-import { hexToHsl, readableOn } from "@/lib/color";
+import { hexToHsl, readableOn, rotateHue } from "@/lib/color";
 import { jsonLd } from "@/lib/json-ld";
 import type { PortfolioView } from "@/lib/portfolio-view";
 import { siteUrl } from "@/lib/site";
-import type { TemplateId } from "@/lib/templates";
+import { getPalette, type TemplateId } from "@/lib/templates";
 import { cn } from "@/lib/utils";
 
 /** `topbar: false` templates include their own header. */
 const templates: Record<TemplateId, { component: ComponentType<TemplateProps>; topbar: boolean }> = {
+  quest: { component: QuestTemplate, topbar: false },
+  arcade: { component: ArcadeTemplate, topbar: false },
+  cosmos: { component: CosmosTemplate, topbar: false },
+  deck: { component: DeckTemplate, topbar: false },
+  city: { component: CityTemplate, topbar: false },
+  prism: { component: PrismTemplate, topbar: false },
   cinematic: { component: CinematicTemplate, topbar: true },
   swipe: { component: SwipeTemplate, topbar: true },
   editorial: { component: EditorialTemplate, topbar: true },
@@ -51,7 +65,11 @@ const fontStacks: Record<string, string> = {
 };
 
 function getStyle(view: PortfolioView) {
-  const style: Record<string, string> = {};
+  // A custom accent brings its own supporting colors, so the art still matches it.
+  const [second, third] = view.accent
+    ? [rotateHue(view.accent, 40), rotateHue(view.accent, 300)]
+    : getPalette(view.paletteId).accents.map(hexToHsl);
+  const style: Record<string, string> = { "--accent-2": second, "--accent-3": third };
   if (view.accent) {
     const accent = hexToHsl(view.accent);
     style["--primary"] = accent;
