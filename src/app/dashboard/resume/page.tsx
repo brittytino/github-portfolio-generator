@@ -15,7 +15,8 @@ export default async function ResumePage() {
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link
-          href={`/${user.username}/resume`}
+          href={`/${user.username}/preview/resume`}
+          prefetch={false}
           target="_blank"
           className="inline-flex h-11 items-center rounded-2xl bg-primary px-5 text-sm font-medium text-primary-foreground"
         >

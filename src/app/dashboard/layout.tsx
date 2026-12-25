@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
 import { DashboardTopbar } from "@/components/shared/dashboard-topbar";
 import { requireUser } from "@/lib/dashboard";
-import { getUnreadCount } from "@/lib/repositories";
+import { getPortfolioByUserId, getUnreadCount } from "@/lib/repositories";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -19,7 +19,7 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const user = await requireUser();
-  const unread = await getUnreadCount(user.id);
+  const [unread, portfolio] = await Promise.all([getUnreadCount(user.id), getPortfolioByUserId(user.id)]);
 
   return (
     <div className="container py-8">
@@ -27,6 +27,7 @@ export default async function DashboardLayout({
         username={user.username}
         displayName={user.name}
         avatarUrl={user.avatar_url}
+        isPublished={Boolean(portfolio?.is_published)}
       />
       <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
         <DashboardSidebar unread={unread} />

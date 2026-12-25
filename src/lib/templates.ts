@@ -1,6 +1,12 @@
 export const TEMPLATES = [
+  { id: "village", name: "Pixel Village", description: "Walk through a village where every house is a project", tags: ["game"] },
+  { id: "racer", name: "Night Drive", description: "A road racer that collects your skills past project billboards", tags: ["game"] },
   { id: "quest", name: "Pixel Quest", description: "A playable pixel runner where visitors collect your skills", tags: ["game"] },
   { id: "arcade", name: "Neon Arcade", description: "An arcade cabinet with a brick breaker built from your skills", tags: ["game"] },
+  { id: "match", name: "Toy Box", description: "A memory game with your skills and building-brick projects", tags: ["game"] },
+  { id: "roster", name: "Character Select", description: "A comic fighting-game screen for picking projects", tags: ["game"] },
+  { id: "detective", name: "Case Board", description: "Drag photos and red string around a cork board", tags: ["game"] },
+  { id: "reef", name: "Deep Dive", description: "Scroll from the surface to the sea bed and spot creatures", tags: ["game"] },
   { id: "cosmos", name: "Space Explorer", description: "Your projects orbit you as planets to visit", tags: ["game"] },
   { id: "deck", name: "Collector Deck", description: "Holographic project cards that tilt and flip", tags: ["game"] },
   { id: "city", name: "Project City", description: "An isometric city where every building is a project", tags: ["game"] },
@@ -76,6 +82,12 @@ export function resolveTemplate(template?: string | null, paletteId?: string | n
 
 /** Palette each layout is shown with in the gallery. */
 export const DEMO_PALETTES: Record<TemplateId, string> = {
+  village: "forest-whisper",
+  racer: "midnight-inferno",
+  match: "solar-paper",
+  roster: "sunset-glow",
+  detective: "coffee-house",
+  reef: "ocean-breeze",
   quest: "sunset-glow",
   arcade: "cyber-neon",
   cosmos: "dracula-night",

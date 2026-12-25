@@ -33,6 +33,7 @@ export function DashboardSidebar({ unread }: { unread: number }) {
             <Link
               key={link.href}
               href={link.href}
+              prefetch={false}
               className={cn(
                 "group relative flex shrink-0 items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all",
                 isActive

@@ -7,6 +7,7 @@ import { auth, getGitHubToken } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { getGitHubProfile, getGitHubRepos, GitHubError, type GitHubRepo } from "@/lib/github";
 import { getChecklist } from "@/lib/portfolio-view";
+import { refreshPublicPages } from "@/lib/public-pages";
 import { getProjectsByUserId, getUserByGithubId } from "@/lib/repositories";
 import { LINK_KEYS } from "@/lib/socials";
 import {
@@ -30,8 +31,11 @@ const fail = (message: string): ActionResult => ({ ok: false, message });
 
 type AuthedUser = NonNullable<Awaited<ReturnType<typeof getUserByGithubId>>>;
 
-/** Auth, error handling and dashboard refresh shared by every mutation. */
-async function mutate(run: (user: AuthedUser) => Promise<ActionResult>): Promise<ActionResult> {
+/** Auth, error handling and page refreshes shared by every mutation. */
+async function mutate(
+  run: (user: AuthedUser) => Promise<ActionResult>,
+  { isPublic = true } = {}
+): Promise<ActionResult> {
   try {
     const session = await auth();
     const user = session?.user?.githubId ? await getUserByGithubId(session.user.githubId) : null;
@@ -41,6 +45,7 @@ async function mutate(run: (user: AuthedUser) => Promise<ActionResult>): Promise
 
     const result = await run(user);
     if (result.ok) {
+      if (isPublic) refreshPublicPages(user.username);
       revalidatePath("/dashboard", "layout");
     }
     return result;
@@ -345,7 +350,7 @@ export async function markMessageAction(messageId: string, isRead: boolean) {
       where id = ${messageId} and user_id = ${user.id}
     `;
     return ok(isRead ? "Marked as read" : "Marked as unread");
-  });
+  }, { isPublic: false });
 }
 
 export async function deleteMessageAction(messageId: string) {
@@ -353,7 +358,7 @@ export async function deleteMessageAction(messageId: string) {
     if (!z.uuid().safeParse(messageId).success) return fail("Message not found");
     await sql`delete from messages where id = ${messageId} and user_id = ${user.id}`;
     return ok("Message deleted");
-  });
+  }, { isPublic: false });
 }
 
 export async function restoreBackupAction(json: string) {

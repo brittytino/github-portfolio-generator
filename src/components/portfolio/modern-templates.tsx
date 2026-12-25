@@ -188,7 +188,7 @@ export function textBlocks(view: PortfolioView, wrap: Wrap): Blocks {
       wrap(
         "resume",
         "Resume",
-        <Link href={view.resumeUrl} target="_blank" className={cn("font-medium", link)}>
+        <Link href={view.resumeUrl} prefetch={false} target="_blank" className={cn("font-medium", link)}>
           Open my resume
         </Link>
       ),

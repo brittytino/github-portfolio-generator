@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
@@ -36,6 +36,10 @@ describe("templates", () => {
     expect(resolveTemplate(null, "rose-luxe")).toBe("atelier");
     expect(resolveTemplate("terminal", "rose-luxe")).toBe("terminal");
     expect(resolveTemplate("nope", "nope")).toBe("cinematic");
+  });
+
+  it("has a gallery picture for every template", () => {
+    for (const { id } of TEMPLATES) expect(existsSync(`public/templates/${id}.webp`), id).toBe(true);
   });
 
   it("has CSS for every palette and a valid demo palette for every template", () => {

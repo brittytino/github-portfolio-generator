@@ -1,7 +1,8 @@
 import { Bungee, Fredoka, Jersey_10, Syne, Unbounded } from "next/font/google";
 import { createElement, type CSSProperties, type ReactNode } from "react";
 
-import { BG, C1, C2, C3, mix, ProjectArt, shade } from "@/components/portfolio/art/project-art";
+import { BG, C1, C2, C3, mix, shade } from "@/components/portfolio/art/colors";
+import { ProjectArt } from "@/components/portfolio/art/project-art";
 import { Astronaut, CityScene, Clouds, Planet, Shapes, Stars as StarField, Synthwave } from "@/components/portfolio/art/scenes";
 import { BrickGame } from "@/components/portfolio/games/brick-game";
 import { ExplorerHud } from "@/components/portfolio/games/explorer-hud";
@@ -25,7 +26,7 @@ const wide = Syne({ subsets: ["latin"], preload: false, variable: "--font-displa
 
 const halves = new Set(["about", "skills", "education", "certifications", "testimonials", "resume"]);
 
-function Page({
+export function Page({
   view,
   font,
   className,
@@ -56,9 +57,9 @@ function Page({
   );
 }
 
-const span = (id: string) => cn("min-w-0 scroll-mt-10", !halves.has(id) && "lg:col-span-2");
+export const span = (id: string) => cn("min-w-0 scroll-mt-10", !halves.has(id) && "lg:col-span-2");
 
-function Portrait({ view, className }: { view: PortfolioView; className?: string }) {
+export function Portrait({ view, className }: { view: PortfolioView; className?: string }) {
   return view.avatarUrl ? (
     <Avatar view={view} className={className} />
   ) : (
@@ -68,7 +69,7 @@ function Portrait({ view, className }: { view: PortfolioView; className?: string
   );
 }
 
-function Skill({ name, className }: { name: string; className?: string }) {
+export function Skill({ name, className }: { name: string; className?: string }) {
   const icon = getTechIcon(name);
   return icon ? (
     createElement(icon, { className: cn("h-8 w-8", className), "aria-hidden": true })
@@ -79,7 +80,7 @@ function Skill({ name, className }: { name: string; className?: string }) {
   );
 }
 
-function Tech({ project }: { project: ProjectView }) {
+export function Tech({ project }: { project: ProjectView }) {
   return project.tech.length > 0 ? (
     <ul className="mt-4 flex flex-wrap gap-2 text-sm">
       {project.tech.slice(0, 6).map((tech) => (
@@ -93,7 +94,7 @@ function Tech({ project }: { project: ProjectView }) {
 }
 
 /** Display fonts are wide, so a long word shrinks the name instead of breaking in the middle. */
-function Name({ children }: { children: string }) {
+export function Name({ children }: { children: string }) {
   const longest = Math.max(...children.split(/[\s-]+/).map((word) => word.length));
   return <span className="block" style={{ fontSize: `${Math.max(0.36, Math.min(1, 9 / longest)).toFixed(2)}em` }}>{children}</span>;
 }

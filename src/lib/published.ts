@@ -6,13 +6,22 @@ import { auth } from "@/lib/auth";
 import { buildPortfolioView } from "@/lib/portfolio-view";
 import { getPortfolioByUserId, getProjectsByUserId, getUserByUsername } from "@/lib/repositories";
 
+/** Letters, digits and hyphens. Slightly looser than GitHub, whose released logins get a suffix here. */
+export function isGitHubUsername(value: string) {
+  return /^[a-z\d][a-z\d-]{0,60}$/i.test(value);
+}
+
 /**
  * The published portfolio, or null when it is a draft or does not exist.
- * Read fresh on every request: a cached copy could outlive an unpublish or a hidden section.
+ * The pages using it are built once and served from the CDN until refreshPublicPages runs.
  */
 export const getPublishedView = cache(async (username: string) => {
+  // Bots probe paths such as /wp-login.php. Those never need the database.
+  if (!isGitHubUsername(username)) return null;
+
   const user = await getUserByUsername(username);
-  if (!user) return null;
+  // Only these two spellings are refreshed after an edit, so no other one may be cached with data.
+  if (!user || ![user.username, user.username.toLowerCase()].includes(username)) return null;
 
   const portfolio = await getPortfolioByUserId(user.id);
   if (!portfolio?.is_published) return null;

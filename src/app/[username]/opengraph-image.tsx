@@ -9,9 +9,13 @@ export const alt = "Developer portfolio";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+// Cached like the portfolio page: see page.tsx. Drawing the image is the costliest render in the app.
+export const revalidate = 86400;
+export const generateStaticParams = () => [];
+
 export default async function OpenGraphImage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
-  const view = await getPublishedView(username).catch(() => null);
+  const view = await getPublishedView(username);
   const palette = getPalette(view?.paletteId);
   const accent = view?.accent || palette.accent;
   const name = view?.name ?? "BYOP";

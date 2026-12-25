@@ -362,6 +362,10 @@ body {
 .city-building { transition: transform 0.25s; }
 .city-building:is(:hover, :focus-visible) { transform: translateY(-10px); }
 
+@keyframes swim { from { transform: translateX(105vw); } to { transform: translateX(-30vw); } }
+.swim { left: 0; animation: swim linear infinite; }
+.roster-frame { clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%); }
+
 .holo-scene { aspect-ratio: 5 / 7; perspective: 1100px; }
 .holo-card {
   --rx: calc((0.5 - var(--y, 0.5)) * 22deg);

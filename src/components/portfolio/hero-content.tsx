@@ -5,11 +5,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { Github, Check, Layout } from "lucide-react";
 import { ThemeTogglePill } from "@/components/shared/theme-toggle-pill";
+import { useSignedInHint } from "@/components/shared/signed-in-hint";
 import { TEMPLATES } from "@/lib/templates";
 import { siteHost } from "@/lib/site";
 import { HeroGitHubButton } from "@/components/auth/hero-github-button";
 
-export function HeroContent({ signedIn }: { signedIn: boolean }) {
+export function HeroContent() {
+  const signedIn = useSignedInHint();
   // Animation variants
   const badgeVariants: Variants = {
     hidden: { opacity: 0, y: 10 },
@@ -109,7 +111,8 @@ export function HeroContent({ signedIn }: { signedIn: boolean }) {
             className="mt-10 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
           >
             <Link 
-              href={signedIn ? "/dashboard" : "/templates"} 
+              href={signedIn ? "/dashboard" : "/templates"}
+              prefetch={false} 
               className="flex h-12 items-center justify-center rounded-[14px] bg-[#FFB400] px-8 text-[15px] font-bold text-black transition-all hover:bg-[#FFC433] hover:shadow-[0_8px_30px_rgba(255,180,0,0.3)] w-full sm:w-auto shadow-sm"
             >
               {signedIn ? "Go to Dashboard" : "Browse templates"}
@@ -239,7 +242,7 @@ export function HeroContent({ signedIn }: { signedIn: boolean }) {
             className="absolute -bottom-8 -right-8 lg:-bottom-16 lg:-right-16 z-40 w-[240px] lg:w-[320px] pointer-events-none"
           >
             <Image 
-              src="/images/hero.png" 
+              src="/images/hero.webp" 
               alt="BYOP Mascot" 
               width={600} 
               height={600} 
