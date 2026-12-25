@@ -27,8 +27,8 @@ export type GitHubProfile = {
 };
 
 type RepoCache = Map<string, { data: GitHubRepo[]; expiresAt: number }>;
-const globalCache = globalThis as typeof globalThis & { __byopRepoCache?: RepoCache };
-const repoCache: RepoCache = (globalCache.__byopRepoCache ??= new Map());
+const globalCache = globalThis as typeof globalThis & { __playfolioRepoCache?: RepoCache };
+const repoCache: RepoCache = (globalCache.__playfolioRepoCache ??= new Map());
 
 export class GitHubError extends Error {}
 

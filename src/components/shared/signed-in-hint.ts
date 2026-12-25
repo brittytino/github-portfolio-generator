@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-const KEY = "byop:signed-in";
+const KEY = "playfolio:signed-in";
 const subscribe = () => () => undefined;
 
 /**

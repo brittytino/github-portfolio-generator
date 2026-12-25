@@ -12,7 +12,7 @@ const REQUIRED_COLUMNS = [
   "messages.is_read"
 ] as const;
 
-const globalDb = globalThis as typeof globalThis & { __byopQuery?: QueryFn };
+const globalDb = globalThis as typeof globalThis & { __playfolioQuery?: QueryFn };
 let schemaCheckPromise: Promise<void> | null = null;
 
 export function isNeonUrl(databaseUrl: string) {
@@ -25,8 +25,8 @@ export function isNeonUrl(databaseUrl: string) {
 
 /** Neon's HTTP driver for Neon URLs, a pooled connection for any other Postgres. */
 function getQuery(): QueryFn {
-  if (globalDb.__byopQuery) {
-    return globalDb.__byopQuery;
+  if (globalDb.__playfolioQuery) {
+    return globalDb.__playfolioQuery;
   }
 
   const databaseUrl = process.env.DATABASE_URL;
@@ -47,7 +47,7 @@ function getQuery(): QueryFn {
     query = async (text, values) => (await pool.query(text, values)).rows;
   }
 
-  globalDb.__byopQuery = query;
+  globalDb.__playfolioQuery = query;
   return query;
 }
 

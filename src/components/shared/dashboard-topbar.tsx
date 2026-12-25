@@ -50,7 +50,7 @@ export function DashboardTopbar({
     <>
       <header className="mb-10 flex w-full items-center justify-between rounded-3xl border border-border glass bg-surface/75 px-6 py-4 shadow-[0_4px_20px_rgba(2,6,23,0.10)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)]">
       <div className="flex items-center gap-4">
-        <Link href="/" aria-label="BYOP home" prefetch={false}>
+        <Link href="/" aria-label="Playfolio home" prefetch={false}>
           <Logo bottom="#8f78ff" />
         </Link>
       </div>
@@ -90,7 +90,7 @@ export function DashboardTopbar({
       {confirmLogoutOpen ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 animate-in fade-in duration-200">
           <div className="bg-background/95 backdrop-blur-xl w-full max-w-md rounded-2xl border border-border p-6 shadow-lg animate-in zoom-in-95 duration-200">
-            <h3 className="text-lg font-semibold">Sign out of BYOP?</h3>
+            <h3 className="text-lg font-semibold">Sign out of Playfolio?</h3>
             <p className="mt-2 text-sm text-muted">
               You can sign in again anytime with your GitHub account.
             </p>

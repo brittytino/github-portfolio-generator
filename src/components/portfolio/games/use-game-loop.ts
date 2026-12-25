@@ -74,5 +74,5 @@ export function readColors(element: Element) {
 export type GameColors = ReturnType<typeof readColors>;
 
 export function unlock(title: string) {
-  window.dispatchEvent(new CustomEvent("byop:achievement", { detail: title }));
+  window.dispatchEvent(new CustomEvent("playfolio:achievement", { detail: title }));
 }

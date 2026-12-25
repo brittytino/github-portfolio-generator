@@ -20,7 +20,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ format: st
   const view = buildPortfolioView({ user, portfolio, projects });
 
   const files: Record<string, () => { name: string; type: string; body: string }> = {
-    backup: () => ({ name: "byop-backup.json", type: "application/json", body: JSON.stringify(toBackup(user, portfolio, projects), null, 2) }),
+    backup: () => ({ name: "playfolio-backup.json", type: "application/json", body: JSON.stringify(toBackup(user, portfolio, projects), null, 2) }),
     resume: () => ({ name: "resume.json", type: "application/json", body: JSON.stringify(toJsonResume(view), null, 2) }),
     readme: () => ({ name: "README.md", type: "text/markdown", body: toReadme(view) }),
     html: () => ({ name: "index.html", type: "text/html", body: toStaticHtml(view) })

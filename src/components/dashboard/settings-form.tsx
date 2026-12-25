@@ -11,7 +11,7 @@ import type { PortfolioSettings } from "@/lib/validation";
 const toggles = [
   { name: "showEmail", label: "Show my email address publicly", hint: "The contact form works either way." },
   { name: "generatedResume", label: "Link to my generated resume", hint: "Used when your profile has no resume link of its own." },
-  { name: "showBranding", label: "Show “Built with BYOP” in the footer", hint: "Removing it is free too." }
+  { name: "showBranding", label: "Show “Built with Playfolio” in the footer", hint: "Removing it is free too." }
 ] as const;
 
 export function SettingsForm({ settings }: { settings: PortfolioSettings }) {

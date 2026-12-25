@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description =
     view.settings.seoDescription ||
     view.bio.slice(0, 180) ||
-    `Developer portfolio of ${view.name}, built with BYOP.`;
+    `Developer portfolio of ${view.name}, built with Playfolio.`;
   const path = `/${view.username}`;
 
   // The share image comes from opengraph-image.tsx in this folder.

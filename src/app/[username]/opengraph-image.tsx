@@ -18,7 +18,7 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ use
   const view = await getPublishedView(username);
   const palette = getPalette(view?.paletteId);
   const accent = view?.accent || palette.accent;
-  const name = view?.name ?? "BYOP";
+  const name = view?.name ?? "Playfolio";
 
   return new ImageResponse(
     (
