@@ -106,6 +106,7 @@ export function Topbar({ view }: TemplateProps) {
       <div className="glass mx-auto flex w-full max-w-6xl items-center justify-between rounded-2xl border border-border bg-surface/80 px-4 py-3 md:px-6">
         <Link
           href={`/${view.username}`}
+          prefetch={false}
           className="flex min-w-0 items-center gap-2 font-heading text-base font-semibold tracking-tight md:text-lg"
         >
           <Sparkles className="h-4 w-4 shrink-0 text-primary" aria-hidden />
@@ -327,6 +328,7 @@ export function ResumeSection({ resumeUrl }: { resumeUrl: string }) {
     <section id="resume">
       <Link
         href={resumeUrl}
+        prefetch={false}
         target="_blank"
         className="group relative flex w-full flex-col overflow-hidden rounded-3xl border border-primary/20 bg-primary/5 p-6 transition-all duration-300 hover:border-primary/40 hover:bg-primary/10 hover:shadow-glow sm:flex-row sm:items-center sm:justify-between sm:p-8"
       >
@@ -554,7 +556,7 @@ export function Footer({ view }: TemplateProps) {
           {view.settings.showBranding ? (
             <>
               {" · Built with "}
-              <Link href="/" className="underline underline-offset-4 hover:text-foreground">
+              <Link href="/" prefetch={false} className="underline underline-offset-4 hover:text-foreground">
                 BYOP
               </Link>
             </>

@@ -1,6 +1,9 @@
+"use client";
+
 import { useId } from "react";
 
-import { BG, C1, C2, C3, IsoBlock, lighten, mix, seeded, shade } from "@/components/portfolio/art/project-art";
+import { BG, C1, C2, C3, lighten, mix, seeded, shade } from "@/components/portfolio/art/colors";
+import { IsoBlock } from "@/components/portfolio/art/iso-block";
 import type { ProjectView } from "@/lib/portfolio-view";
 
 const palette = [C1, C2, C3];

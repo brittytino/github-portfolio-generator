@@ -3,12 +3,12 @@ import { notFound } from "next/navigation";
 
 import { PublicPortfolioTemplate } from "@/components/portfolio/public-portfolio-template";
 import { getDemoView } from "@/lib/demo";
-import { DEMO_PALETTES, isPaletteId, isTemplateId, TEMPLATES } from "@/lib/templates";
+import { DEMO_PALETTES, isTemplateId, TEMPLATES } from "@/lib/templates";
 
-type PageProps = {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ palette?: string; embed?: string }>;
-};
+type PageProps = { params: Promise<{ id: string }> };
+
+export const dynamicParams = false;
+export const generateStaticParams = () => TEMPLATES.map(({ id }) => ({ id }));
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
@@ -20,15 +20,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function TemplateDemoPage({ params, searchParams }: PageProps) {
+export default async function TemplateDemoPage({ params }: PageProps) {
   const { id } = await params;
-  const { palette, embed } = await searchParams;
   if (!isTemplateId(id)) notFound();
 
   return (
     <PublicPortfolioTemplate
-      view={getDemoView(id, isPaletteId(palette) ? palette : DEMO_PALETTES[id])}
-      notice={embed === "true" ? undefined : "Sample portfolio with fictional details."}
+      view={getDemoView(id, DEMO_PALETTES[id])}
+      notice="Sample portfolio with fictional details."
     />
   );
 }

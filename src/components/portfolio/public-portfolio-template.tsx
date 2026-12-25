@@ -26,6 +26,14 @@ import {
   TerminalTemplate,
   TimelineTemplate
 } from "@/components/portfolio/modern-templates";
+import {
+  DetectiveTemplate,
+  MatchTemplate,
+  RacerTemplate,
+  ReefTemplate,
+  RosterTemplate,
+  VillageTemplate
+} from "@/components/portfolio/play-templates";
 import { Footer, Topbar, type TemplateProps } from "@/components/portfolio/sections";
 import { hexToHsl, readableOn, rotateHue } from "@/lib/color";
 import { jsonLd } from "@/lib/json-ld";
@@ -36,6 +44,12 @@ import { cn } from "@/lib/utils";
 
 /** `topbar: false` templates include their own header. */
 const templates: Record<TemplateId, { component: ComponentType<TemplateProps>; topbar: boolean }> = {
+  village: { component: VillageTemplate, topbar: false },
+  racer: { component: RacerTemplate, topbar: false },
+  match: { component: MatchTemplate, topbar: false },
+  roster: { component: RosterTemplate, topbar: false },
+  detective: { component: DetectiveTemplate, topbar: false },
+  reef: { component: ReefTemplate, topbar: false },
   quest: { component: QuestTemplate, topbar: false },
   arcade: { component: ArcadeTemplate, topbar: false },
   cosmos: { component: CosmosTemplate, topbar: false },
@@ -118,7 +132,7 @@ export function PublicPortfolioTemplate({ view, notice }: PublicPortfolioTemplat
       </div>
 
       {notice ? (
-        <p className="relative z-20 border-b border-yellow-500/40 bg-yellow-500/15 px-4 py-3 text-center text-sm">
+        <p data-notice className="relative z-20 border-b border-yellow-500/40 bg-yellow-500/15 px-4 py-3 text-center text-sm">
           {notice}
         </p>
       ) : null}

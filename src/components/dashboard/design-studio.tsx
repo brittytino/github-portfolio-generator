@@ -6,7 +6,9 @@ import { useState } from "react";
 
 import { setAppearanceAction } from "@/app/actions";
 import { useAction } from "@/components/dashboard/use-action";
+import { useDeferredPreview } from "@/components/dashboard/use-deferred-preview";
 import { TemplateFrame } from "@/components/portfolio/template-frame";
+import { TemplateThumbnail } from "@/components/portfolio/template-thumbnail";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PALETTES, TEMPLATES } from "@/lib/templates";
@@ -20,7 +22,8 @@ export function DesignStudio({ username, initial }: { username: string; initial:
   const { pending, run } = useAction();
 
   const dirty = JSON.stringify(design) !== JSON.stringify(saved);
-  const preview = `/${username}?${new URLSearchParams({ preview: "true", ...design })}`;
+  const preview = `/${username}/preview?${new URLSearchParams(design)}`;
+  const frameSrc = useDeferredPreview(`${preview}&embed=true`);
   const palette = PALETTES.find((item) => item.id === design.palette) ?? PALETTES[0];
 
   return (
@@ -34,6 +37,7 @@ export function DesignStudio({ username, initial }: { username: string; initial:
           <div className="flex gap-2">
             <Link
               href={preview}
+              prefetch={false}
               target="_blank"
               className="inline-flex h-9 items-center rounded-xl border border-border px-3 text-sm font-medium hover:border-primary/45"
             >
@@ -46,7 +50,7 @@ export function DesignStudio({ username, initial }: { username: string; initial:
             </Button>
           </div>
         </div>
-        <TemplateFrame src={`${preview}&embed=true`} title="Preview of your portfolio" />
+        <TemplateFrame src={frameSrc} title="Preview of your portfolio" />
       </Card>
 
       <Card className="hover:translate-y-0">
@@ -58,10 +62,11 @@ export function DesignStudio({ username, initial }: { username: string; initial:
               type="button"
               aria-pressed={design.template === template.id}
               onClick={() => setDesign({ ...design, template: template.id })}
-              className="rounded-xl border border-border p-4 text-left transition-colors hover:border-foreground/40 aria-pressed:border-primary aria-pressed:bg-primary/10"
+              className="overflow-hidden rounded-xl border border-border text-left transition-colors hover:border-foreground/40 aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:ring-1 aria-pressed:ring-primary"
             >
-              <span className="block font-medium">{template.name}</span>
-              <span className="mt-1 block text-sm text-muted">{template.description}</span>
+              <TemplateThumbnail id={template.id} />
+              <span className="block px-4 pt-3 font-medium">{template.name}</span>
+              <span className="block px-4 pb-4 pt-1 text-sm text-muted">{template.description}</span>
             </button>
           ))}
         </div>

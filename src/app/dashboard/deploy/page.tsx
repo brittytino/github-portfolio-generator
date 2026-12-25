@@ -42,6 +42,7 @@ export default async function DeployPage() {
             <>
               <Link
                 href={`/${user.username}`}
+                prefetch={false}
                 target="_blank"
                 className="inline-flex h-11 items-center rounded-2xl bg-primary px-5 text-sm font-medium text-primary-foreground"
               >
@@ -55,7 +56,8 @@ export default async function DeployPage() {
             <>
               <ActionButton action={publishPortfolioAction}>Publish</ActionButton>
               <Link
-                href={`/${user.username}?preview=true`}
+                href={`/${user.username}/preview`}
+                prefetch={false}
                 target="_blank"
                 className="inline-flex h-11 items-center rounded-2xl border border-border px-5 text-sm font-medium"
               >

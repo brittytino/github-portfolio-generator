@@ -5,6 +5,7 @@ import { cache } from "react";
 import GitHubProvider from "next-auth/providers/github";
 
 import { sql } from "@/lib/db";
+import { refreshPublicPages } from "@/lib/public-pages";
 
 const githubClientId = process.env.GITHUB_ID;
 const githubClientSecret = process.env.GITHUB_SECRET;
@@ -53,6 +54,10 @@ export const authOptions: NextAuthOptions = {
         "https://avatars.githubusercontent.com/u/583231";
 
       try {
+        const before = await sql<{ username: string; avatar_url: string }>`
+          select username, avatar_url from users where github_id = ${githubId}
+        `;
+
         // GitHub logins can be renamed and reused. The person signing in holds this
         // login now, so release it from any older account that still has it.
         await sql`
@@ -77,6 +82,11 @@ export const authOptions: NextAuthOptions = {
           select id, 'midnight-inferno', false from users where github_id = ${githubId}
           on conflict (user_id) do nothing
         `;
+
+        if (before[0]?.username !== username || before[0].avatar_url !== avatarUrl) {
+          refreshPublicPages(username);
+          if (before[0]) refreshPublicPages(before[0].username);
+        }
 
         return true;
       } catch (error) {

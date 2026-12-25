@@ -12,6 +12,7 @@
     "favicons:generate": "node scripts/generate-favicons.mjs",
     "db:setup": "node scripts/db-setup.mjs",
     "db:check": "node scripts/db-check.mjs",
+    "templates:thumbnails": "node scripts/template-thumbnails.mjs",
     "test": "vitest run"
   },
   "dependencies": {

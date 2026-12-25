@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
 
 import { Loader2, LogOut, UserCircle } from "lucide-react";
 
+import { setSignedInHint } from "@/components/shared/signed-in-hint";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
 
@@ -14,16 +15,20 @@ type DashboardTopbarProps = {
   username: string;
   displayName: string;
   avatarUrl: string;
+  isPublished: boolean;
 };
 
 export function DashboardTopbar({
   username,
   displayName,
-  avatarUrl
+  avatarUrl,
+  isPublished
 }: DashboardTopbarProps) {
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
+
+  useEffect(() => setSignedInHint(true), []);
 
   const initials = useMemo(() => {
     const source = displayName || username;
@@ -36,6 +41,7 @@ export function DashboardTopbar({
 
   async function handleSignOut() {
     setLoggingOut(true);
+    setSignedInHint(false);
     await signOut({ callbackUrl: "/" });
   }
 
@@ -49,7 +55,7 @@ export function DashboardTopbar({
       </div>
       <div className="flex items-center gap-3">
         <ThemeToggle />
-        <Link href={`/${username}`} target="_blank">
+        <Link href={isPublished ? `/${username}` : `/${username}/preview`} target="_blank" prefetch={false}>
           <Button variant="secondary" size="sm" className="hidden sm:inline-flex">
             View Portfolio
           </Button>

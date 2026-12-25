@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { auth } from "@/lib/auth";
 import { HeroContent } from "@/components/portfolio/hero-content";
 import { jsonLd } from "@/lib/json-ld";
 import { siteUrl } from "@/lib/site";
@@ -14,9 +13,7 @@ export const metadata: Metadata = {
   }
 };
 
-export default async function HomePage() {
-  const session = await auth();
-  
+export default function HomePage() {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -39,7 +36,7 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
       />
-      <HeroContent signedIn={Boolean(session)} />
+      <HeroContent />
     </>
   );
 }

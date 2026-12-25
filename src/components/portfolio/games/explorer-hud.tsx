@@ -41,7 +41,7 @@ export function ExplorerHud({ sections }: { sections: string[] }) {
   }, [toast]);
 
   return (
-    <div className="pointer-events-none fixed bottom-4 left-4 z-40 print:hidden">
+    <div data-hud className="pointer-events-none fixed bottom-4 left-4 z-40 print:hidden">
       <div role="status">
         {toast ? (
           <p className="mb-3 flex items-center gap-3 rounded-xl bg-primary px-4 py-3 text-primary-foreground shadow-xl animate-in fade-in slide-in-from-bottom-4">

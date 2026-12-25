@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { PublicPortfolioTemplate } from "@/components/portfolio/public-portfolio-template";
 import { ViewTracker } from "@/components/portfolio/view-tracker";
-import { isHexColor } from "@/lib/color";
-import { getOwnerView, getPublishedView } from "@/lib/published";
-import { isPaletteId, isTemplateId } from "@/lib/templates";
+import { getPublishedView, isGitHubUsername } from "@/lib/published";
 
-type PageProps = {
-  params: Promise<{ username: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
+type PageProps = { params: Promise<{ username: string }> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { username } = await params;
@@ -44,46 +39,29 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function PublicPortfolioPage({ params, searchParams }: PageProps) {
+/**
+ * Built on the first visit, then served from the CDN. Edits refresh it at once, so the interval is
+ * only a safety net. Reading cookies or the query string here would make every visit run a function.
+ */
+export const revalidate = 86400;
+export const generateStaticParams = () => [];
+
+export default async function PublicPortfolioPage({ params }: PageProps) {
   const { username } = await params;
-  const query = await searchParams;
-
-  if (query.preview !== "true") {
-    const published = await getPublishedView(username);
-    if (published) {
-      return (
-        <>
-          <ViewTracker username={published.username} />
-          <PublicPortfolioTemplate view={published} />
-        </>
-      );
-    }
+  const view = await getPublishedView(username);
+  if (!view) {
+    // Any other capitalization goes through the lowercase address, which edits do refresh.
+    const lower = username.toLowerCase();
+    if (lower !== username && isGitHubUsername(username)) redirect(`/${lower}`);
+    notFound();
   }
-
-  const owner = await getOwnerView(username);
-  if (!owner) {
-    // Someone else opened a preview link: show the live page if there is one.
-    const published = await getPublishedView(username);
-    if (!published) notFound();
-    return <PublicPortfolioTemplate view={published} />;
-  }
-
-  // Lets the owner try a design on their own data before saving it.
-  const view = { ...owner.view };
-  if (isTemplateId(query.template)) view.template = query.template;
-  if (isPaletteId(query.palette)) view.paletteId = query.palette;
-  if (typeof query.accent === "string") view.accent = isHexColor(query.accent) ? query.accent : "";
+  // Not a permanent redirect: browsers would keep it after the portfolio changes.
+  if (view.username !== username) redirect(`/${view.username}`);
 
   return (
-    <PublicPortfolioTemplate
-      view={view}
-      notice={
-        query.embed === "true"
-          ? undefined
-          : owner.isPublished
-            ? "Preview. Only you can see this version."
-            : "This portfolio is a draft. Only you can see this preview."
-      }
-    />
+    <>
+      <ViewTracker username={view.username} />
+      <PublicPortfolioTemplate view={view} />
+    </>
   );
 }

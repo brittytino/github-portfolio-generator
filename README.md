@@ -10,8 +10,9 @@ free plans or on your own machine.
 
 **Design**
 
-- 20 templates. Two contain a playable game (Pixel Quest, Neon Arcade), four are interactive scenes or
-  picture-led (Space Explorer, Collector Deck, Project City, Prism Studio), and the rest are classic layouts:
+- 26 templates. Five contain a playable game (Pixel Village, Night Drive, Pixel Quest, Neon Arcade, Toy Box),
+  seven are interactive scenes or picture-led (Character Select, Case Board, Deep Dive, Space Explorer,
+  Collector Deck, Project City, Prism Studio), and the rest are classic layouts:
   Cinematic, Bento, Editorial, Executive, Monolith, Atelier, Terminal, Code Editor,
   Career Timeline, Front Page, Split Screen, Minimal, Retro Desktop and Project Showcase
 - Generated artwork for every project without a screenshot, colored by the palette and stable per title
@@ -73,6 +74,17 @@ docker compose up --build
 3. Run `npm run db:setup` with the production `DATABASE_URL`.
 4. Set the OAuth app's callback URL to `https://your-domain/api/auth/callback/github`.
 
+### Staying inside Vercel Hobby
+
+- Public portfolios, resumes and share images are built on the first visit, then served from the CDN. Saving
+  in the dashboard refreshes them (`src/lib/public-pages.ts`), with a second pass 4 seconds later. If you edit
+  the database directly, visitors can see the old page for up to a day.
+- The home page, template gallery and template demos are static.
+- A visit to a portfolio runs one function, to count the view, at most once per 30 minutes per tab.
+- Owner previews live at `/<username>/preview`. Do not read cookies or the query string in
+  `src/app/[username]/page.tsx`: that would make every visit run a function again.
+- Images are compressed in the repository and skip Vercel's metered image optimizer.
+
 ## Upgrading an existing site
 
 **Run `npm run db:setup` against the production database before deploying a new version.** The script only
@@ -102,10 +114,11 @@ adds what is missing and can be run repeatedly. The app reports an error instead
 ### Adding a template
 
 1. Add an entry to `TEMPLATES` and `DEMO_PALETTES` in `src/lib/templates.ts`.
-2. Write the component in `src/components/portfolio/modern-templates.tsx`, or `game-templates.tsx` for
+2. Write the component in `src/components/portfolio/modern-templates.tsx`, or `game-templates.tsx` or `play-templates.tsx` for
    illustrated ones (drawings live in `art/`, games in `games/`). It receives a `PortfolioView`, in
    which hidden sections are already empty and links are already checked.
 3. Register it in `src/components/portfolio/public-portfolio-template.tsx`. TypeScript reports a missing entry.
+4. Create its gallery picture: `npm run build && npm start`, then `npm run templates:thumbnails` (needs Playwright).
 
 ### Adding a palette
 
