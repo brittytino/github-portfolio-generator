@@ -1,4 +1,7 @@
 import { NextAuthOptions, getServerSession } from "next-auth";
+import { getToken } from "next-auth/jwt";
+import { cookies, headers } from "next/headers";
+import { cache } from "react";
 import GitHubProvider from "next-auth/providers/github";
 
 import { sql } from "@/lib/db";
@@ -19,7 +22,9 @@ export const authOptions: NextAuthOptions = {
       clientSecret: githubClientSecret ?? "missing-github-client-secret",
       authorization: {
         params: {
-          scope: "read:user user:email repo"
+          // Public data only. Set GITHUB_OAUTH_SCOPE="read:user user:email repo" to also
+          // list private repositories (GitHub has no read-only scope for those).
+          scope: process.env.GITHUB_OAUTH_SCOPE || "read:user user:email"
         }
       }
     })
@@ -48,6 +53,15 @@ export const authOptions: NextAuthOptions = {
         "https://avatars.githubusercontent.com/u/583231";
 
       try {
+        // GitHub logins can be renamed and reused. The person signing in holds this
+        // login now, so release it from any older account that still has it.
+        await sql`
+          update users set username = username || '-' || github_id
+          where lower(username) = ${username.toLowerCase()} and github_id <> ${githubId}
+        `;
+
+        // Name, bio and email are only seeded once: later sign-ins must not
+        // overwrite what the user edited in the dashboard.
         await sql`
           insert into users (github_id, username, name, bio, avatar_url, email)
           values (${githubId}, ${username}, ${user.name ?? username}, ${
@@ -55,10 +69,7 @@ export const authOptions: NextAuthOptions = {
           }, ${avatarUrl}, ${user.email})
           on conflict (github_id) do update set
             username = excluded.username,
-            name = excluded.name,
-            bio = excluded.bio,
-            avatar_url = excluded.avatar_url,
-            email = excluded.email
+            avatar_url = excluded.avatar_url
         `;
 
         await sql`
@@ -96,7 +107,6 @@ export const authOptions: NextAuthOptions = {
         session.user.username = (token.username as string) ?? session.user.name ?? "";
         session.user.githubId = (token.githubId as string) ?? "";
       }
-      session.accessToken = token.accessToken as string | undefined;
       return session;
     }
   },
@@ -106,6 +116,16 @@ export const authOptions: NextAuthOptions = {
   }
 };
 
-export function auth() {
-  return getServerSession(authOptions);
+export const auth = cache(() => getServerSession(authOptions));
+
+/** GitHub token from the encrypted cookie. Not part of the session, so browsers never see it. */
+export async function getGitHubToken() {
+  const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
+  const token = await getToken({
+    req: {
+      cookies: Object.fromEntries(cookieStore.getAll().map(({ name, value }) => [name, value])),
+      headers: Object.fromEntries(headerStore)
+    } as unknown as Parameters<typeof getToken>[0]["req"]
+  });
+  return token?.accessToken ?? null;
 }

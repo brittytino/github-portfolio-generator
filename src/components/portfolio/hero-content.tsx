@@ -3,11 +3,13 @@
 import { motion, Variants } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
-import { Sparkles, Github, Check, Copy, Laptop, Layout } from "lucide-react";
+import { Github, Check, Layout } from "lucide-react";
 import { ThemeTogglePill } from "@/components/shared/theme-toggle-pill";
+import { TEMPLATES } from "@/lib/templates";
+import { siteHost } from "@/lib/site";
 import { HeroGitHubButton } from "@/components/auth/hero-github-button";
 
-export function HeroContent({ session }: { session: any }) {
+export function HeroContent({ signedIn }: { signedIn: boolean }) {
   // Animation variants
   const badgeVariants: Variants = {
     hidden: { opacity: 0, y: 10 },
@@ -107,12 +109,12 @@ export function HeroContent({ session }: { session: any }) {
             className="mt-10 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
           >
             <Link 
-              href={session ? "/dashboard" : "#"} 
+              href={signedIn ? "/dashboard" : "/templates"} 
               className="flex h-12 items-center justify-center rounded-[14px] bg-[#FFB400] px-8 text-[15px] font-bold text-black transition-all hover:bg-[#FFC433] hover:shadow-[0_8px_30px_rgba(255,180,0,0.3)] w-full sm:w-auto shadow-sm"
             >
-              {session ? "Go to Dashboard" : "Get Started"}
+              {signedIn ? "Go to Dashboard" : "Browse templates"}
             </Link>
-            {!session && (
+            {!signedIn && (
               <HeroGitHubButton />
             )}
           </motion.div>
@@ -128,6 +130,10 @@ export function HeroContent({ session }: { session: any }) {
             <div className="flex items-center gap-2">
               <Check className="h-4 w-4 text-[#FFB400]" strokeWidth={3} />
               GitHub Import
+            </div>
+            <div className="flex items-center gap-2">
+              <Check className="h-4 w-4 text-[#FFB400]" strokeWidth={3} />
+              {TEMPLATES.length} Templates
             </div>
             <div className="flex items-center gap-2">
               <Check className="h-4 w-4 text-[#FFB400]" strokeWidth={3} />
@@ -150,7 +156,7 @@ export function HeroContent({ session }: { session: any }) {
                   <div className="h-3 w-3 rounded-full bg-[#27C93F] border border-black/10" />
                 </div>
                 <div className="mx-auto flex h-7 w-[60%] items-center justify-center rounded-md bg-zinc-100/80 text-[11px] font-medium text-zinc-500 dark:bg-black/50 dark:text-zinc-400 shadow-inner">
-                  portfolio.tinobritty.in/yourname
+                  {siteHost}/yourname
                 </div>
               </div>
               

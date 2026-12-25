@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import { HeroContent } from "@/components/portfolio/hero-content";
+import { jsonLd } from "@/lib/json-ld";
+import { siteUrl } from "@/lib/site";
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://portfolio.tinobritty.in";
 
 export const metadata: Metadata = {
   title: "Free Portfolio Generator for Developers",
@@ -36,9 +37,9 @@ export default async function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
       />
-      <HeroContent session={session} />
+      <HeroContent signedIn={Boolean(session)} />
     </>
   );
 }

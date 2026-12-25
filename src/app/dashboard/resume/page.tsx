@@ -1,40 +1,37 @@
 import Link from "next/link";
 
 import { Card } from "@/components/ui/card";
-import { auth } from "@/lib/auth";
-import { getUserByGithubId } from "@/lib/repositories";
+import { requireUser } from "@/lib/dashboard";
 
 export default async function ResumePage() {
-  const session = await auth();
-  const user = await getUserByGithubId(session?.user.githubId ?? "");
-
-  if (!user) {
-    return null;
-  }
+  const user = await requireUser();
 
   return (
-    <Card>
+    <Card className="hover:translate-y-0">
       <h2 className="text-xl font-semibold">Resume</h2>
-      <p className="mt-1 text-sm text-muted">
-        Use your generated portfolio page and browser print-to-PDF for a free resume export.
+      <p className="mt-1 max-w-2xl text-sm text-muted">
+        Built from your profile, background and projects in a plain layout that applicant tracking systems can
+        read. Open it and choose “Print or save as PDF”.
       </p>
-      <div className="mt-6 rounded-2xl border border-border bg-surface/80 p-4">
-        <p className="text-sm text-muted">Recommended flow</p>
-        <ol className="mt-2 list-decimal space-y-1 pl-4 text-sm">
-          <li>Open your public portfolio route.</li>
-          <li>Use browser print action.</li>
-          <li>Save as PDF.</li>
-        </ol>
-      </div>
-      <div className="mt-6">
+      <div className="mt-6 flex flex-wrap gap-3">
         <Link
-          href={`/${user.username}`}
+          href={`/${user.username}/resume`}
           target="_blank"
-          className="inline-flex h-11 items-center rounded-2xl bg-primary px-5 font-medium text-primary-foreground shadow-glow"
+          className="inline-flex h-11 items-center rounded-2xl bg-primary px-5 text-sm font-medium text-primary-foreground"
         >
-          Open Portfolio for PDF Export
+          Open resume
         </Link>
+        <a href="/api/export/resume" download className="inline-flex h-11 items-center rounded-2xl border border-border px-5 text-sm font-medium">
+          Download JSON Resume
+        </a>
       </div>
+      <p className="mt-6 text-sm text-muted">
+        To link it from your portfolio, turn on “Link to my generated resume” in{" "}
+        <Link href="/dashboard/settings" className="underline underline-offset-4">
+          Settings
+        </Link>
+        .
+      </p>
     </Card>
   );
 }

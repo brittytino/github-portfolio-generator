@@ -1,208 +1,89 @@
 import type { Metadata } from "next";
-import { unstable_cache } from "next/cache";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
 import { PublicPortfolioTemplate } from "@/components/portfolio/public-portfolio-template";
 import { ViewTracker } from "@/components/portfolio/view-tracker";
-import { auth } from "@/lib/auth";
-import {
-  getPortfolioByUserId,
-  getPortfolioViews,
-  getProjectsByUserId,
-  getUserByUsername
-} from "@/lib/repositories";
+import { isHexColor } from "@/lib/color";
+import { getOwnerView, getPublishedView } from "@/lib/published";
+import { isPaletteId, isTemplateId } from "@/lib/templates";
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://portfolio.tinobritty.in";
-
-type PortfolioBundle = {
-  user: Awaited<ReturnType<typeof getUserByUsername>>;
-  portfolio: Awaited<ReturnType<typeof getPortfolioByUserId>>;
-  projects: Awaited<ReturnType<typeof getProjectsByUserId>>;
-  views: number;
-};
-
-async function getPublishedPortfolioBundle(
-  username: string
-): Promise<PortfolioBundle | null> {
-  const user = await getUserByUsername(username);
-  if (!user) {
-    return null;
-  }
-
-  const portfolio = await getPortfolioByUserId(user.id);
-  if (!portfolio || !portfolio.is_published) {
-    return null;
-  }
-
-  const projects = await getProjectsByUserId(user.id);
-  const views = await getPortfolioViews(user.id);
-
-  return {
-    user,
-    portfolio,
-    projects,
-    views
-  };
-}
-
-function getCachedPublishedPortfolio(username: string) {
-  const normalized = username.toLowerCase();
-  return unstable_cache(
-    async () => getPublishedPortfolioBundle(normalized),
-    [`published-portfolio:${normalized}`],
-    {
-      revalidate: 120,
-      tags: [`portfolio:${normalized}`]
-    }
-  )();
-}
-
-type PortfolioContentProps = {
-  data: PortfolioBundle;
-  showUnpublishedBanner?: boolean;
-};
-
-function PortfolioContent({
-  data,
-  showUnpublishedBanner = false
-}: PortfolioContentProps) {
-  return (
-    <>
-      {data.portfolio?.is_published ? (
-        <ViewTracker username={data.user?.username ?? ""} />
-      ) : null}
-      <PublicPortfolioTemplate
-        data={data}
-        showUnpublishedBanner={showUnpublishedBanner}
-        siteUrl={siteUrl}
-      />
-    </>
-  );
-}
-
-export async function generateMetadata(props: {
+type PageProps = {
   params: Promise<{ username: string }>;
-}): Promise<Metadata> {
-  const params = await props.params;
-  const normalized = params.username.toLowerCase();
-  const data = await getCachedPublishedPortfolio(normalized);
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
-  if (!data) {
-    const user = await getUserByUsername(normalized);
-    const portfolio = user ? await getPortfolioByUserId(user.id) : null;
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { username } = await params;
+  const view = await getPublishedView(username);
 
-    if (user && portfolio && !portfolio.is_published) {
-      return {
-        title: `${user.name} | Portfolio Preview`,
-        description: `Private preview for ${user.name}'s developer portfolio.`,
-        robots: {
-          index: false,
-          follow: false
-        }
-      };
-    }
-
+  if (!view) {
     return {
-      title: "Portfolio Not Found",
+      title: "Portfolio not available",
       description: "This portfolio is private or does not exist.",
-      robots: {
-        index: false,
-        follow: false
-      }
+      robots: { index: false, follow: false }
     };
   }
 
-  const canonicalPath = `/${data.user?.username}`;
-  const canonicalUrl = `${siteUrl}${canonicalPath}`;
-  const title = `${data.user?.name} | BYOP Portfolio`;
+  const title =
+    view.settings.seoTitle || [view.name, view.headline || "Developer Portfolio"].join(" | ");
   const description =
-    data.user?.bio ?? `Developer portfolio of ${data.user?.name} built with BYOP.`;
+    view.settings.seoDescription ||
+    view.bio.slice(0, 180) ||
+    `Developer portfolio of ${view.name}, built with BYOP.`;
+  const path = `/${view.username}`;
 
+  // The share image comes from opengraph-image.tsx in this folder.
   return {
-    title,
+    title: { absolute: title },
     description,
-    keywords: [
-      `${data.user?.name} portfolio`,
-      `${data.user?.username} developer`,
-      "developer portfolio",
-      "published portfolio"
-    ],
-    alternates: {
-      canonical: canonicalPath
-    },
-    robots: {
-      index: true,
-      follow: true
-    },
-    openGraph: {
-      title,
-      description,
-      url: canonicalUrl,
-      type: "profile",
-      images: data.user?.avatar_url
-        ? [
-            {
-              url: data.user.avatar_url
-            }
-          ]
-        : []
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: data.user?.avatar_url ? [data.user.avatar_url] : []
-    }
+    keywords: [`${view.name} portfolio`, "developer portfolio", ...view.skills.slice(0, 10)],
+    alternates: { canonical: path },
+    robots: { index: true, follow: true },
+    openGraph: { title, description, url: path, type: "profile" },
+    twitter: { card: "summary_large_image", title, description }
   };
 }
 
-export default async function PublicPortfolioPage(props: {
-  params: Promise<{ username: string }>;
-  searchParams?: Promise<{ preview?: string }>;
-}) {
-  const params = await props.params;
-  const searchParams = await props.searchParams;
-  const username = params.username.toLowerCase();
-  const previewRequested = searchParams?.preview === "true";
-  const session = await auth();
+export default async function PublicPortfolioPage({ params, searchParams }: PageProps) {
+  const { username } = await params;
+  const query = await searchParams;
 
-  const publishedData = await getCachedPublishedPortfolio(username);
-  if (publishedData) {
-    return <PortfolioContent data={publishedData} />;
+  if (query.preview !== "true") {
+    const published = await getPublishedView(username);
+    if (published) {
+      return (
+        <>
+          <ViewTracker username={published.username} />
+          <PublicPortfolioTemplate view={published} />
+        </>
+      );
+    }
   }
 
-  const user = await getUserByUsername(username);
-  if (!user) {
-    notFound();
+  const owner = await getOwnerView(username);
+  if (!owner) {
+    // Someone else opened a preview link: show the live page if there is one.
+    const published = await getPublishedView(username);
+    if (!published) notFound();
+    return <PublicPortfolioTemplate view={published} />;
   }
 
-  const isOwner = Boolean(
-    session?.user?.githubId && user.github_id === session.user.githubId
-  );
-  if (!isOwner) {
-    notFound();
-  }
-
-  const portfolio = await getPortfolioByUserId(user.id);
-  if (!portfolio) {
-    notFound();
-  }
-
-  if (!portfolio.is_published && !previewRequested) {
-    redirect(`/${user.username}?preview=true`);
-  }
-
-  if (!portfolio.is_published && previewRequested && !isOwner) {
-    notFound();
-  }
-
-  const projects = await getProjectsByUserId(user.id);
-  const views = await getPortfolioViews(user.id);
+  // Lets the owner try a design on their own data before saving it.
+  const view = { ...owner.view };
+  if (isTemplateId(query.template)) view.template = query.template;
+  if (isPaletteId(query.palette)) view.paletteId = query.palette;
+  if (typeof query.accent === "string") view.accent = isHexColor(query.accent) ? query.accent : "";
 
   return (
-    <PortfolioContent
-      data={{ user, portfolio, projects, views }}
-      showUnpublishedBanner={!portfolio.is_published}
+    <PublicPortfolioTemplate
+      view={view}
+      notice={
+        query.embed === "true"
+          ? undefined
+          : owner.isPublished
+            ? "Preview. Only you can see this version."
+            : "This portfolio is a draft. Only you can see this preview."
+      }
     />
   );
 }

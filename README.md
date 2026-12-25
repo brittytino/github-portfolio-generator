@@ -1,236 +1,116 @@
-# byop - Build Your Own Portfolio
+# BYOP - Build Your Own Portfolio
 
-## DevfolioX
+BYOP (DevfolioX) is a free, open source portfolio generator for developers. Sign in with GitHub, import
+projects, choose a design and publish at `https://your-site/username`.
 
-DevfolioX is a production-ready multi-user portfolio generator platform built with Next.js App Router.
-
-Users sign in with GitHub, edit their profile and projects, and publish a public portfolio route at:
-
-- https://portfolio.tinobritty.in/[username]
-
-This repository is free-tier friendly and designed for student scale.
-
-## Tech Stack
-
-- Next.js 14+ (App Router)
-- TypeScript
-- Tailwind CSS + shadcn-style UI components
-- Neon PostgreSQL (serverless)
-- NextAuth (GitHub OAuth)
-- Framer Motion
-- Vercel deployment target
+There is no paid tier. Every template and feature is available to everyone, and the whole stack runs on
+free plans or on your own machine.
 
 ## Features
 
-- GitHub OAuth only authentication
-- Dashboard with sections:
-  - Profile
-  - Projects
-  - Themes
-  - Deploy
-  - Resume
-  - Analytics
-- GitHub repository import flow
-- Portfolio publish toggle
-- Dynamic public portfolio route at /[username]
-- Light and dark mode support
-- Analytics via portfolio view counter
-- SEO metadata for public portfolio pages
+**Design**
 
-## Folder Structure
+- 20 templates. Two contain a playable game (Pixel Quest, Neon Arcade), four are interactive scenes or
+  picture-led (Space Explorer, Collector Deck, Project City, Prism Studio), and the rest are classic layouts:
+  Cinematic, Bento, Editorial, Executive, Monolith, Atelier, Terminal, Code Editor,
+  Career Timeline, Front Page, Split Screen, Minimal, Retro Desktop and Project Showcase
+- Generated artwork for every project without a screenshot, colored by the palette and stable per title
+- 12 color palettes, a custom accent color and 4 font choices, all of which work with every template
+- Light and dark mode, live preview with your own content, public gallery at `/templates`
+- Reorder or hide sections
 
-```text
-.
-├── db/
-│   └── schema.sql
-├── src/
-│   ├── app/
-│   │   ├── [username]/
-│   │   │   └── page.tsx
-│   │   ├── api/
-│   │   │   ├── auth/[...nextauth]/route.ts
-│   │   │   ├── github/repos/route.ts
-│   │   │   └── portfolio/[username]/view/route.ts
-│   │   ├── dashboard/
-│   │   │   ├── analytics/page.tsx
-│   │   │   ├── deploy/page.tsx
-│   │   │   ├── profile/page.tsx
-│   │   │   ├── projects/page.tsx
-│   │   │   ├── resume/page.tsx
-│   │   │   ├── themes/page.tsx
-│   │   │   ├── layout.tsx
-│   │   │   └── page.tsx
-│   │   ├── actions.ts
-│   │   ├── globals.css
-│   │   ├── layout.tsx
-│   │   ├── not-found.tsx
-│   │   └── page.tsx
-│   ├── components/
-│   │   ├── auth/github-signin-button.tsx
-│   │   ├── dashboard/
-│   │   ├── layout/dashboard-sidebar.tsx
-│   │   ├── portfolio/view-tracker.tsx
-│   │   ├── providers/app-providers.tsx
-│   │   ├── shared/
-│   │   └── ui/
-│   ├── lib/
-│   │   ├── auth.ts
-│   │   ├── db.ts
-│   │   ├── repositories.ts
-│   │   ├── utils.ts
-│   │   └── validation.ts
-│   └── types/
-│       ├── db.ts
-│       └── next-auth.d.ts
-├── .env.example
-├── .eslintrc.json
-├── .gitignore
-├── middleware.ts
-├── next.config.mjs
-├── package.json
-├── postcss.config.mjs
-├── prettier.config.mjs
-├── tailwind.config.ts
-└── tsconfig.json
-```
+**Content**
 
-## Database Schema
+- Profile, skills, 12 kinds of links, experience, education, certifications and testimonials
+- Projects with screenshots, featuring, hiding, ordering and GitHub star counts
+- Import up to 50 GitHub repositories at once
 
-This project includes a hardened database layer:
+**Sharing**
 
-- Singleton Neon client in the app runtime
-- One-time schema validation before queries
-- Clear startup/runtime logs if required tables are missing
+- Printable resume at `/username/resume` and [JSON Resume](https://jsonresume.org) at `/username/resume.json`
+- Generated share image, custom search title and description, sitemap and structured data
+- QR code, share links and a README badge
 
-Required core tables:
+**Running it**
 
-- users
-- portfolios
-- projects
+- Contact form with a dashboard inbox, spam trap and rate limits. SMTP is optional
+- Analytics with daily views, unique visitors, referrers and devices. No cookies, no stored IP addresses
+- Export as a backup, static HTML site, GitHub profile README or JSON Resume. Restore backups, delete your account
 
-Additional table:
+## Run it for free
 
-- portfolio_views
+| Part | Free option |
+| --- | --- |
+| Hosting | Vercel Hobby (non-commercial use), or Docker on your own machine |
+| Database | Neon free plan, or any PostgreSQL 13+ |
+| Sign-in | GitHub OAuth app |
+| Contact messages | Built-in inbox, no email provider needed |
 
-## Neon Setup and Migrations
-
-1. Create a Neon project and database.
-2. Copy your pooled connection string into DATABASE_URL in .env.local.
-3. Run schema setup from VS Code terminal:
-
-```bash
-npm run db:setup
-```
-
-4. Verify schema:
-
-```bash
-npm run db:check
-```
-
-5. Optional manual check in Neon SQL editor:
-
-```sql
-select table_name
-from information_schema.tables
-where table_schema = 'public'
-order by table_name;
-```
-
-If setup is incomplete, auth callback logs a clear error and redirects users to a friendly error page instead of crashing.
-
-## Environment Variables
-
-Copy .env.example to .env.local and fill values:
-
-```bash
-cp .env.example .env.local
-```
-
-Required:
-
-- NEXTAUTH_URL
-- NEXTAUTH_SECRET
-- GITHUB_ID
-- GITHUB_SECRET
-- DATABASE_URL
-
-## Local Setup
-
-1. Install dependencies.
+### Local setup
 
 ```bash
 npm install
-```
-
-2. Configure GitHub OAuth app.
-	- Homepage URL: http://localhost:3000
-	- Callback URL: http://localhost:3000/api/auth/callback/github
-
-3. Initialize Neon schema.
-
-```bash
+cp .env.example .env.local   # then fill in the values
 npm run db:setup
-npm run db:check
-```
-
-4. Start development server.
-
-```bash
 npm run dev
 ```
 
-5. Open:
-	- Landing page: http://localhost:3000
-	- Dashboard: http://localhost:3000/dashboard
-	- Public portfolio: http://localhost:3000/[username]
+Create a GitHub OAuth app at <https://github.com/settings/developers> with the callback URL
+`http://localhost:3000/api/auth/callback/github`. Generate `NEXTAUTH_SECRET` with `openssl rand -base64 32`.
 
-## Security
+### Docker
 
-- Dashboard routes are protected with NextAuth middleware.
-- Server actions check authenticated user ownership before writes.
-- Input validation uses Zod schemas.
-- Public route renders only published portfolios.
-
-## Deploy to Vercel + Neon
-
-1. Push repository to GitHub.
-2. Import project into Vercel.
-3. Set environment variables in Vercel project settings for all scopes:
-	- Development
-	- Preview
-	- Production
-
-Required variables:
-
-- NEXTAUTH_URL
-- NEXTAUTH_SECRET
-- GITHUB_ID
-- GITHUB_SECRET
-- DATABASE_URL
-
-Important:
-
-- Missing GITHUB_ID or GITHUB_SECRET breaks GitHub sign-in at runtime.
-- Keep callback URL in GitHub OAuth app exactly aligned with your Vercel domain.
-
-4. Ensure GitHub OAuth production callback URL:
-	- https://your-domain/api/auth/callback/github
-5. Run migrations on Neon production database.
+Put `POSTGRES_PASSWORD`, `NEXTAUTH_SECRET`, `GITHUB_ID` and `GITHUB_SECRET` in `.env`, then:
 
 ```bash
-npm run db:setup
-npm run db:check
+docker compose up --build
 ```
-6. Deploy.
 
-After deployment:
+### Vercel and Neon
 
-- Dashboard remains private behind auth.
-- Public portfolios resolve at /[username] only when published.
+1. Import the repository into Vercel.
+2. Add the variables from `.env.example`. `NEXTAUTH_URL` and `NEXT_PUBLIC_APP_URL` are your site's address.
+3. Run `npm run db:setup` with the production `DATABASE_URL`.
+4. Set the OAuth app's callback URL to `https://your-domain/api/auth/callback/github`.
 
-## Open Source Notes
+## Upgrading an existing site
 
-- ESLint and Prettier are configured.
-- Codebase is organized by app/features for contributor clarity.
-- PRs should include at least one manual test scenario in description.
+**Run `npm run db:setup` against the production database before deploying a new version.** The script only
+adds what is missing and can be run repeatedly. The app reports an error instead of running on an outdated schema.
+
+## Environment variables
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `NEXTAUTH_URL`, `NEXTAUTH_SECRET` | Yes | Sessions |
+| `GITHUB_ID`, `GITHUB_SECRET` | Yes | GitHub sign-in |
+| `DATABASE_URL` | Yes | Neon or any PostgreSQL |
+| `NEXT_PUBLIC_APP_URL` | Yes, for your own domain | Public links. Read at build time |
+| `GITHUB_OAUTH_SCOPE` | No | Add `repo` to list private repositories |
+| `GITHUB_API_URL` | No | GitHub Enterprise API address |
+| `SMTP_*` | No | Also forward contact messages by email |
+
+## Development
+
+| Command | Purpose |
+| --- | --- |
+| `npm run lint`, `npm run typecheck`, `npm test` | Checks, also run in CI |
+| `npm run db:setup`, `npm run db:check` | Apply and verify `db/schema.sql` |
+
+`GET /api/health` returns 200 when the database is reachable and its schema is current.
+
+### Adding a template
+
+1. Add an entry to `TEMPLATES` and `DEMO_PALETTES` in `src/lib/templates.ts`.
+2. Write the component in `src/components/portfolio/modern-templates.tsx`, or `game-templates.tsx` for
+   illustrated ones (drawings live in `art/`, games in `games/`). It receives a `PortfolioView`, in
+   which hidden sections are already empty and links are already checked.
+3. Register it in `src/components/portfolio/public-portfolio-template.tsx`. TypeScript reports a missing entry.
+
+### Adding a palette
+
+Add it to `PALETTES` in `src/lib/templates.ts` and add matching `.theme-<id>` rules to `src/app/globals.css`.
+
+## License
+
+See [LICENSE](LICENSE).

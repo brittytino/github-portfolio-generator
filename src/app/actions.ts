@@ -1,312 +1,446 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
-
-import { auth } from "@/lib/auth";
-import { sql } from "@/lib/db";
-import { getGitHubRepos } from "@/lib/github";
-import {
-  getPortfolioByUserId,
-  getProjectsByUserId,
-  getUserByGithubId,
-  getUserByUsername
-} from "@/lib/repositories";
-import { profileSchema, projectSchema } from "@/lib/validation";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-type ActionResult = {
-  ok: boolean;
-  message: string;
-};
+import { auth, getGitHubToken } from "@/lib/auth";
+import { sql } from "@/lib/db";
+import { getGitHubProfile, getGitHubRepos, GitHubError, type GitHubRepo } from "@/lib/github";
+import { getChecklist } from "@/lib/portfolio-view";
+import { getProjectsByUserId, getUserByGithubId } from "@/lib/repositories";
+import { LINK_KEYS } from "@/lib/socials";
+import {
+  appearanceSchema,
+  backgroundSchema,
+  backupSchema,
+  firstIssue,
+  isHttpUrl,
+  normalizeUrl,
+  profileSchema,
+  projectSchema,
+  settingsSchema
+} from "@/lib/validation";
 
-const repoIdSchema = z.number().int().positive();
+export type ActionResult = { ok: boolean; message: string };
 
-async function requireAuthedUser() {
-  const session = await auth();
+const MAX_PROJECTS = 100;
 
-  if (!session?.user?.githubId || !session.user.username) {
-    throw new Error("Unauthorized");
-  }
+const ok = (message: string): ActionResult => ({ ok: true, message });
+const fail = (message: string): ActionResult => ({ ok: false, message });
 
-  const user = await getUserByGithubId(session.user.githubId);
-  if (!user) {
-    throw new Error("User not found");
-  }
+type AuthedUser = NonNullable<Awaited<ReturnType<typeof getUserByGithubId>>>;
 
-  return { session, user };
-}
-
-function revalidatePortfolio(username: string) {
-  revalidatePath(`/${username}`);
-  (revalidateTag as any)(`portfolio:${username.toLowerCase()}`);
-}
-
-export async function updateProfileAction(formData: FormData): Promise<ActionResult> {
-  const { user } = await requireAuthedUser();
-
-  const parsed = profileSchema.safeParse({
-    name: formData.get("name"),
-    email: String(formData.get("email") || "").trim(),
-    bio: formData.get("bio") || "",
-    location: formData.get("location") || "",
-    skills: String(formData.get("skills") || "")
-      .split(",")
-      .map((value) => value.trim())
-      .filter(Boolean),
-    links: {
-      github: String(formData.get("github") || "").trim(),
-      linkedin: String(formData.get("linkedin") || "").trim(),
-      website: String(formData.get("website") || "").trim(),
-      resume: String(formData.get("resume") || "").trim()
+/** Auth, error handling and dashboard refresh shared by every mutation. */
+async function mutate(run: (user: AuthedUser) => Promise<ActionResult>): Promise<ActionResult> {
+  try {
+    const session = await auth();
+    const user = session?.user?.githubId ? await getUserByGithubId(session.user.githubId) : null;
+    if (!user) {
+      return fail("Your session expired. Sign in again.");
     }
-  });
 
-  if (!parsed.success) {
-    return { ok: false, message: "Invalid profile data" };
+    const result = await run(user);
+    if (result.ok) {
+      revalidatePath("/dashboard", "layout");
+    }
+    return result;
+  } catch (error) {
+    if (error instanceof GitHubError) {
+      return fail(error.message);
+    }
+    console.error("[actions] Mutation failed", error);
+    return fail("Something went wrong. Your changes were not saved.");
   }
-
-  const links = Object.fromEntries(
-    Object.entries(parsed.data.links).filter(([, value]) => value)
-  );
-
-  await sql`
-    update users
-    set name = ${parsed.data.name},
-      email = ${parsed.data.email || null},
-        bio = ${parsed.data.bio || null},
-        location = ${parsed.data.location || null},
-        skills = ${JSON.stringify(parsed.data.skills)}::jsonb,
-        links = ${JSON.stringify(links)}::jsonb
-    where id = ${user.id}
-  `;
-
-  revalidatePath("/dashboard/profile");
-  revalidatePortfolio(user.username);
-
-  return { ok: true, message: "Profile updated" };
 }
 
-export async function upsertProjectAction(formData: FormData): Promise<ActionResult> {
-  const { user } = await requireAuthedUser();
+function splitList(value: FormDataEntryValue | null) {
+  return [
+    ...new Set(
+      String(value ?? "")
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean)
+    )
+  ];
+}
 
-  const parsed = projectSchema.safeParse({
-    id: formData.get("id") || undefined,
-    title: formData.get("title"),
-    description: formData.get("description") || "",
-    github_url: String(formData.get("github_url") || ""),
-    live_url: String(formData.get("live_url") || ""),
-    tech_stack: String(formData.get("tech_stack") || "")
-      .split(",")
-      .map((value) => value.trim())
-      .filter(Boolean)
+export async function updateProfileAction(formData: FormData) {
+  return mutate(async (user) => {
+    const parsed = profileSchema.safeParse({
+      name: formData.get("name") ?? "",
+      headline: formData.get("headline") ?? "",
+      email: String(formData.get("email") ?? "").trim(),
+      bio: formData.get("bio") ?? "",
+      location: formData.get("location") ?? "",
+      skills: splitList(formData.get("skills")),
+      links: Object.fromEntries(LINK_KEYS.map((key) => [key, formData.get(key) ?? ""]))
+    });
+    if (!parsed.success) return fail(firstIssue(parsed.error));
+
+    const data = parsed.data;
+    await sql`
+      update users
+      set name = ${data.name},
+          headline = ${data.headline || null},
+          email = ${data.email || null},
+          bio = ${data.bio || null},
+          location = ${data.location || null},
+          skills = ${JSON.stringify(data.skills)}::jsonb,
+          links = ${JSON.stringify(data.links)}::jsonb
+      where id = ${user.id}
+    `;
+    return ok("Profile saved");
   });
+}
 
-  if (!parsed.success) {
-    return { ok: false, message: "Invalid project data" };
-  }
+export async function syncGitHubProfileAction() {
+  return mutate(async (user) => {
+    const token = await getGitHubToken();
+    if (!token) return fail("Sign out and back in to reconnect GitHub.");
 
-  const data = parsed.data;
+    const profile = await getGitHubProfile(token);
+    const links = { ...user.links };
+    const blog = normalizeUrl(profile.blog);
+    if (!links.website && isHttpUrl(blog)) links.website = blog;
+    if (!links.twitter && profile.twitter_username) {
+      links.twitter = `https://x.com/${profile.twitter_username}`;
+    }
+    links.github ||= `https://github.com/${user.username}`;
 
-  if (data.id) {
+    await sql`
+      update users
+      set bio = coalesce(nullif(bio, ''), ${profile.bio?.slice(0, 1000) || null}),
+          location = coalesce(nullif(location, ''), ${profile.location?.slice(0, 80) || null}),
+          links = ${JSON.stringify(links)}::jsonb
+      where id = ${user.id}
+    `;
+    return ok("Empty fields filled in from GitHub");
+  });
+}
+
+export async function updateBackgroundAction(input: unknown) {
+  return mutate(async (user) => {
+    const parsed = backgroundSchema.safeParse(input);
+    if (!parsed.success) return fail(firstIssue(parsed.error));
+
+    const data = parsed.data;
+    await sql`
+      update users
+      set experience = ${JSON.stringify(data.experience)}::jsonb,
+          education = ${JSON.stringify(data.education)}::jsonb,
+          certifications = ${JSON.stringify(data.certifications)}::jsonb,
+          testimonials = ${JSON.stringify(data.testimonials)}::jsonb
+      where id = ${user.id}
+    `;
+    return ok("Background saved");
+  });
+}
+
+export async function upsertProjectAction(formData: FormData) {
+  return mutate(async (user) => {
+    const parsed = projectSchema.safeParse({
+      id: formData.get("id") || undefined,
+      title: formData.get("title") ?? "",
+      description: formData.get("description") ?? "",
+      github_url: formData.get("github_url") ?? "",
+      live_url: formData.get("live_url") ?? "",
+      image_url: formData.get("image_url") ?? "",
+      tech_stack: splitList(formData.get("tech_stack")),
+      is_featured: formData.get("is_featured") === "on",
+      is_hidden: formData.get("is_hidden") === "on"
+    });
+    if (!parsed.success) return fail(firstIssue(parsed.error));
+
+    const data = parsed.data;
+    const projects = await getProjectsByUserId(user.id);
+
+    // Matches the unique index on (user_id, github_url).
+    if (data.github_url && projects.some((p) => p.github_url === data.github_url && p.id !== data.id)) {
+      return fail("Another project already uses that GitHub URL");
+    }
+
+    if (data.id) {
+      if (!projects.some((project) => project.id === data.id)) return fail("Project not found");
+      await sql`
+        update projects
+        set title = ${data.title},
+            description = ${data.description || null},
+            github_url = ${data.github_url || null},
+            live_url = ${data.live_url || null},
+            image_url = ${data.image_url || null},
+            tech_stack = ${JSON.stringify(data.tech_stack)}::jsonb,
+            is_featured = ${data.is_featured},
+            is_hidden = ${data.is_hidden},
+            updated_at = now()
+        where id = ${data.id} and user_id = ${user.id}
+      `;
+    } else {
+      if (projects.length >= MAX_PROJECTS) return fail(`You can add up to ${MAX_PROJECTS} projects`);
+      await sql`
+        insert into projects
+          (user_id, title, description, github_url, live_url, image_url, tech_stack, is_featured, is_hidden)
+        values (${user.id}, ${data.title}, ${data.description || null}, ${data.github_url || null},
+          ${data.live_url || null}, ${data.image_url || null}, ${JSON.stringify(data.tech_stack)}::jsonb,
+          ${data.is_featured}, ${data.is_hidden})
+      `;
+    }
+    return ok("Project saved");
+  });
+}
+
+export async function deleteProjectAction(projectId: string) {
+  return mutate(async (user) => {
+    if (!z.uuid().safeParse(projectId).success) return fail("Project not found");
+    await sql`delete from projects where id = ${projectId} and user_id = ${user.id}`;
+    return ok("Project deleted");
+  });
+}
+
+export async function reorderProjectsAction(projectIds: string[]) {
+  return mutate(async (user) => {
+    const parsed = z.array(z.uuid()).max(MAX_PROJECTS).safeParse(projectIds);
+    if (!parsed.success) return fail("Could not save that order");
+
     await sql`
       update projects
-      set title = ${data.title},
-          description = ${data.description || null},
-          github_url = ${data.github_url || null},
-          live_url = ${data.live_url || null},
-          tech_stack = ${JSON.stringify(data.tech_stack)}::jsonb,
-          updated_at = now()
-      where id = ${data.id} and user_id = ${user.id}
+      set sort_order = ordered.position::int
+      from jsonb_array_elements_text(${JSON.stringify(parsed.data)}::jsonb)
+        with ordinality as ordered(id, position)
+      where projects.id = ordered.id::uuid and projects.user_id = ${user.id}
     `;
-  } else {
+    return ok("Order saved");
+  });
+}
+
+function repoTech(repo: GitHubRepo) {
+  const tech = [repo.language, ...repo.topics].filter((item): item is string => Boolean(item));
+  const seen = new Set<string>();
+  return tech
+    .filter((item) => {
+      const key = item.toLowerCase();
+      return item.length <= 30 && !seen.has(key) && seen.add(key);
+    })
+    .slice(0, 8);
+}
+
+export async function importGitHubReposAction(repoIds: number[]) {
+  return mutate(async (user) => {
+    const parsed = z.array(z.number().int().positive()).min(1).max(50).safeParse(repoIds);
+    if (!parsed.success) return fail("Choose between 1 and 50 repositories");
+
+    const token = await getGitHubToken();
+    if (!token) return fail("Sign out and back in to reconnect GitHub.");
+
+    const wanted = new Set(parsed.data);
+    const repos = (await getGitHubRepos(token)).filter((repo) => wanted.has(repo.id));
+    const existing = await getProjectsByUserId(user.id);
+    if (existing.length + repos.length > MAX_PROJECTS) {
+      return fail(`You can add up to ${MAX_PROJECTS} projects`);
+    }
+
+    let imported = 0;
+    for (const repo of repos) {
+      const homepage = normalizeUrl(repo.homepage);
+      const rows = await sql`
+        insert into projects (user_id, title, description, github_url, live_url, tech_stack, stars)
+        values (${user.id}, ${repo.name.slice(0, 100)}, ${repo.description?.slice(0, 1000) ?? null},
+          ${repo.html_url}, ${isHttpUrl(homepage) ? homepage : null},
+          ${JSON.stringify(repoTech(repo))}::jsonb, ${repo.stargazers_count})
+        on conflict do nothing
+        returning id
+      `;
+      imported += rows.length;
+    }
+
+    if (imported === 0) return ok("Already imported");
+    return ok(`Imported ${imported} ${imported === 1 ? "repository" : "repositories"}`);
+  });
+}
+
+export async function syncStarsAction() {
+  return mutate(async (user) => {
+    const token = await getGitHubToken();
+    if (!token) return fail("Sign out and back in to reconnect GitHub.");
+
+    const repos = await getGitHubRepos(token, { fresh: true });
+    const stars = Object.fromEntries(repos.map((repo) => [repo.html_url, repo.stargazers_count]));
+    const rows = await sql`
+      update projects
+      set stars = (${JSON.stringify(stars)}::jsonb ->> github_url)::int
+      where user_id = ${user.id} and ${JSON.stringify(stars)}::jsonb ->> github_url is not null
+      returning id
+    `;
+    return ok(`Star counts refreshed for ${rows.length} ${rows.length === 1 ? "project" : "projects"}`);
+  });
+}
+
+export async function publishPortfolioAction() {
+  return mutate(async (user) => {
+    const missing = getChecklist(user, await getProjectsByUserId(user.id)).filter(
+      (item) => item.required && !item.done
+    );
+    if (missing.length > 0) {
+      return fail(`Before publishing, add: ${missing.map((item) => item.label).join("; ")}`);
+    }
+
     await sql`
-      insert into projects (user_id, title, description, github_url, live_url, tech_stack)
-      values (
-        ${user.id},
-        ${data.title},
-        ${data.description || null},
-        ${data.github_url || null},
-        ${data.live_url || null},
-        ${JSON.stringify(data.tech_stack)}::jsonb
-      )
+      update portfolios set is_published = true, updated_at = now() where user_id = ${user.id}
     `;
-  }
-
-  revalidatePath("/dashboard/projects");
-  revalidatePortfolio(user.username);
-
-  return { ok: true, message: "Project saved" };
+    return ok("Your portfolio is live");
+  });
 }
 
-export async function deleteProjectAction(projectId: string): Promise<ActionResult> {
-  const { user } = await requireAuthedUser();
-
-  await sql`
-    delete from projects where id = ${projectId} and user_id = ${user.id}
-  `;
-
-  revalidatePath("/dashboard/projects");
-  revalidatePortfolio(user.username);
-
-  return { ok: true, message: "Project deleted" };
+export async function unpublishPortfolioAction() {
+  return mutate(async (user) => {
+    await sql`
+      update portfolios set is_published = false, updated_at = now() where user_id = ${user.id}
+    `;
+    return ok("Portfolio moved back to draft");
+  });
 }
 
-export async function importGitHubRepoAction(repoId: number): Promise<ActionResult> {
-  const { session, user } = await requireAuthedUser();
+export async function setAppearanceAction(input: unknown) {
+  return mutate(async (user) => {
+    const parsed = appearanceSchema.safeParse(input);
+    if (!parsed.success) return fail(firstIssue(parsed.error));
 
-  if (!session.accessToken) {
-    return { ok: false, message: "Missing GitHub token" };
-  }
-
-  const parsedRepoId = repoIdSchema.safeParse(repoId);
-  if (!parsedRepoId.success) {
-    return { ok: false, message: "Invalid repository id" };
-  }
-
-  let repos: Awaited<ReturnType<typeof getGitHubRepos>>;
-  try {
-    repos = await getGitHubRepos(session.accessToken);
-  } catch (error) {
-    console.error("[projects] GitHub fetch failed during import", error);
-    return { ok: false, message: "Failed to fetch repositories from GitHub" };
-  }
-
-  const repo = repos.find((entry) => entry.id === parsedRepoId.data);
-  if (!repo) {
-    return { ok: false, message: "Repository not found" };
-  }
-
-  const duplicate = await sql<{ id: string }>`
-    select id
-    from projects
-    where user_id = ${user.id} and github_url = ${repo.html_url}
-    limit 1
-  `;
-
-  if (duplicate.length > 0) {
-    return { ok: true, message: "Repository already imported" };
-  }
-
-  const techStack = [repo.language].filter((value): value is string => Boolean(value));
-
-  await sql`
-    insert into projects (user_id, title, description, github_url, live_url, tech_stack)
-    values (
-      ${user.id},
-      ${repo.name},
-      ${repo.description},
-      ${repo.html_url},
-      ${repo.homepage || null},
-      ${JSON.stringify(techStack)}::jsonb
-    )
-    on conflict do nothing
-  `;
-
-  revalidatePath("/dashboard/projects");
-  revalidatePortfolio(user.username);
-
-  return { ok: true, message: `${repo.name} imported successfully` };
+    const data = parsed.data;
+    await sql`
+      update portfolios
+      set template = ${data.template}, theme = ${data.palette}, accent = ${data.accent || null},
+          updated_at = now()
+      where user_id = ${user.id}
+    `;
+    return ok("Design saved");
+  });
 }
 
-export async function publishPortfolioAction(): Promise<ActionResult> {
-  const { user } = await requireAuthedUser();
+/** Merges, so the appearance and settings pages can each save their own fields. */
+export async function updateSettingsAction(input: unknown) {
+  return mutate(async (user) => {
+    const keys = Object.keys(settingsSchema.shape);
+    const provided = Object.fromEntries(
+      Object.entries((input ?? {}) as Record<string, unknown>).filter(([key]) => keys.includes(key))
+    );
+    const parsed = settingsSchema.safeParse(provided);
+    if (!parsed.success) return fail(firstIssue(parsed.error));
 
-  const projects = await getProjectsByUserId(user.id);
-  const skills = (user.skills as string[]) ?? [];
-  const links = (user.links as Record<string, string>) ?? {};
-  const requirements: string[] = [];
-
-  if (!user.bio || user.bio.trim().length < 40) {
-    requirements.push("Add a bio with at least 40 characters");
-  }
-
-  if (!user.email) {
-    requirements.push("Add a public email to receive contact messages");
-  }
-
-  if (skills.length < 3) {
-    requirements.push("Add at least 3 skills");
-  }
-
-  if (projects.length < 1) {
-    requirements.push("Add at least 1 project");
-  }
-
-  if (!links.github && !links.linkedin && !links.website) {
-    requirements.push("Add at least one public profile link (GitHub, LinkedIn, or Website)");
-  }
-
-  if (requirements.length > 0) {
-    return {
-      ok: false,
-      message: `Complete required fields before publish: ${requirements.join("; ")}`
-    };
-  }
-
-  await sql`
-    update portfolios
-    set is_published = true,
-        updated_at = now()
-    where user_id = ${user.id}
-  `;
-
-  revalidatePath("/dashboard/deploy");
-  revalidatePortfolio(user.username);
-
-  return { ok: true, message: "Portfolio published successfully 🚀" };
+    const changes = Object.fromEntries(
+      Object.entries(parsed.data).filter(([key]) => key in provided)
+    );
+    await sql`
+      update portfolios
+      set settings = settings || ${JSON.stringify(changes)}::jsonb, updated_at = now()
+      where user_id = ${user.id}
+    `;
+    return ok("Settings saved");
+  });
 }
 
-export async function unpublishPortfolioAction(): Promise<ActionResult> {
-  const { user } = await requireAuthedUser();
-
-  await sql`
-    update portfolios
-    set is_published = false,
-        updated_at = now()
-    where user_id = ${user.id}
-  `;
-
-  revalidatePath("/dashboard/deploy");
-  revalidatePortfolio(user.username);
-
-  return { ok: true, message: "Portfolio moved back to draft" };
+export async function markMessageAction(messageId: string, isRead: boolean) {
+  return mutate(async (user) => {
+    if (!z.uuid().safeParse(messageId).success) return fail("Message not found");
+    await sql`
+      update messages set is_read = ${Boolean(isRead)}
+      where id = ${messageId} and user_id = ${user.id}
+    `;
+    return ok(isRead ? "Marked as read" : "Marked as unread");
+  });
 }
 
-export async function setThemeAction(theme: string): Promise<ActionResult> {
-  const { user } = await requireAuthedUser();
-
-  await sql`
-    update portfolios
-    set theme = ${theme},
-        updated_at = now()
-    where user_id = ${user.id}
-  `;
-
-  revalidatePath("/dashboard/themes");
-  revalidatePortfolio(user.username);
-
-  return { ok: true, message: "Theme updated" };
+export async function deleteMessageAction(messageId: string) {
+  return mutate(async (user) => {
+    if (!z.uuid().safeParse(messageId).success) return fail("Message not found");
+    await sql`delete from messages where id = ${messageId} and user_id = ${user.id}`;
+    return ok("Message deleted");
+  });
 }
 
-export async function getDashboardData() {
-  const { user } = await requireAuthedUser();
-  const portfolio = await getPortfolioByUserId(user.id);
-  const projects = await getProjectsByUserId(user.id);
+export async function restoreBackupAction(json: string) {
+  return mutate(async (user) => {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(json);
+    } catch {
+      return fail("That file is not valid JSON");
+    }
 
-  return { user, portfolio, projects };
+    const parsed = backupSchema.safeParse(raw);
+    if (!parsed.success) return fail(`Not a valid backup: ${firstIssue(parsed.error)}`);
+
+    const { profile, background, projects, appearance, settings } = parsed.data;
+    const urls = projects.map((project) => project.github_url).filter(Boolean);
+    if (new Set(urls).size !== urls.length) {
+      return fail("Not a valid backup: two projects share a GitHub URL");
+    }
+
+    const payload = JSON.stringify(
+      projects.map((project, index) => ({
+        ...project,
+        github_url: project.github_url || null,
+        live_url: project.live_url || null,
+        image_url: project.image_url || null,
+        sort_order: index + 1
+      }))
+    );
+
+    // One statement, so a failure part-way cannot leave a half-restored account.
+    // Projects already present (same GitHub URL) are updated in place, because deleting and
+    // inserting the same unique key cannot share a statement.
+    await sql`
+      with incoming as (
+        select * from jsonb_to_recordset(${payload}::jsonb) as item(
+          title text, description text, github_url text, live_url text, image_url text,
+          tech_stack jsonb, is_featured boolean, is_hidden boolean, sort_order integer)
+      ),
+      updated_user as (
+        update users
+        set name = ${profile.name}, headline = ${profile.headline || null},
+            email = ${profile.email || null}, bio = ${profile.bio || null},
+            location = ${profile.location || null},
+            skills = ${JSON.stringify(profile.skills)}::jsonb,
+            links = ${JSON.stringify(profile.links)}::jsonb,
+            experience = ${JSON.stringify(background.experience)}::jsonb,
+            education = ${JSON.stringify(background.education)}::jsonb,
+            certifications = ${JSON.stringify(background.certifications)}::jsonb,
+            testimonials = ${JSON.stringify(background.testimonials)}::jsonb
+        where id = ${user.id}
+      ),
+      updated_portfolio as (
+        update portfolios
+        set template = ${appearance.template}, theme = ${appearance.palette},
+            accent = ${appearance.accent || null}, settings = ${JSON.stringify(settings)}::jsonb,
+            updated_at = now()
+        where user_id = ${user.id}
+      ),
+      removed as (
+        delete from projects p
+        where p.user_id = ${user.id}
+          and (p.github_url is null
+            or not exists (select 1 from incoming i where i.github_url = p.github_url))
+      )
+      insert into projects (user_id, title, description, github_url, live_url, image_url,
+        tech_stack, is_featured, is_hidden, sort_order)
+      select ${user.id}::uuid, title, description, github_url, live_url, image_url,
+        tech_stack, is_featured, is_hidden, sort_order
+      from incoming
+      on conflict (user_id, github_url) where github_url is not null do update set
+        title = excluded.title, description = excluded.description, live_url = excluded.live_url,
+        image_url = excluded.image_url, tech_stack = excluded.tech_stack,
+        is_featured = excluded.is_featured, is_hidden = excluded.is_hidden,
+        sort_order = excluded.sort_order, updated_at = now()
+    `;
+    return ok(`Backup restored with ${projects.length} projects`);
+  });
 }
 
-export async function getPublicPortfolioData(username: string) {
-  const user = await getUserByUsername(username);
-  if (!user) {
-    return null;
-  }
-
-  const portfolio = await getPortfolioByUserId(user.id);
-  if (!portfolio || !portfolio.is_published) {
-    return null;
-  }
-
-  const projects = await getProjectsByUserId(user.id);
-  return { user, portfolio, projects };
+export async function deleteAccountAction(confirmation: string) {
+  return mutate(async (user) => {
+    if (confirmation.trim().toLowerCase() !== user.username.toLowerCase()) {
+      return fail("Type your username exactly to confirm");
+    }
+    // Portfolio, projects, views and messages go with it (on delete cascade).
+    await sql`delete from users where id = ${user.id}`;
+    return ok("Account deleted");
+  });
 }

@@ -1,61 +1,16 @@
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
-import { z } from "zod";
 
-import { getUserByUsername } from "@/lib/repositories";
+import { sql } from "@/lib/db";
+import { isMailConfigured, sendContactMail } from "@/lib/mail";
+import { getPortfolioByUserId, getUserByUsername } from "@/lib/repositories";
+import { hashVisitor } from "@/lib/request";
+import { contactSchema, parseSettings } from "@/lib/validation";
 
-const contactSchema = z.object({
-  name: z.string().min(2).max(80),
-  email: z.string().email().max(120),
-  subject: z.string().min(4).max(120),
-  message: z.string().min(10).max(2000)
-});
+const MAX_PER_SENDER_PER_HOUR = 5;
+const MAX_PER_INBOX_PER_HOUR = 40;
 
-function readEnv(name: string) {
-  return process.env[name]?.trim();
-}
-
-function parseBoolean(value?: string) {
-  if (!value) {
-    return false;
-  }
-
-  return ["1", "true", "yes", "on"].includes(value.toLowerCase());
-}
-
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
-function getTransport() {
-  const host = readEnv("SMTP_HOST");
-  const portValue = readEnv("SMTP_PORT");
-  const port = Number(portValue || 587);
-  const user = readEnv("SMTP_USER");
-  const rawPass = readEnv("SMTP_PASS");
-
-  if (!host || !user || !rawPass) {
-    return null;
-  }
-
-  const normalizedPass =
-    host.toLowerCase().includes("gmail") ? rawPass.replace(/\s+/g, "") : rawPass;
-  const safePort = Number.isFinite(port) ? port : 587;
-
-  return nodemailer.createTransport({
-    host,
-    port: safePort,
-    secure: parseBoolean(readEnv("SMTP_SECURE")) || safePort === 465,
-    auth: {
-      user,
-      pass: normalizedPass
-    }
-  });
+function reply(ok: boolean, message: string, status = 200) {
+  return NextResponse.json({ ok, message }, { status });
 }
 
 export async function POST(
@@ -63,73 +18,58 @@ export async function POST(
   { params }: { params: Promise<{ username: string }> }
 ) {
   try {
-    const payload = await request.json();
-    const parsed = contactSchema.safeParse(payload);
+    const payload = (await request.json().catch(() => null)) as Record<string, unknown> | null;
 
+    // Honeypot: people never see this field. Answer as normal so bots learn nothing.
+    if (payload?.company) {
+      return reply(true, "Message sent successfully.");
+    }
+
+    const parsed = contactSchema.safeParse(payload);
     if (!parsed.success) {
-      return NextResponse.json({ ok: false, message: "Invalid form data" }, { status: 400 });
+      return reply(false, "Check the form: every field is required, and the message needs 10+ characters.", 400);
     }
 
     const { username } = await params;
-    const user = await getUserByUsername(username.toLowerCase());
-    if (!user || !user.email) {
-      return NextResponse.json(
-        { ok: false, message: "Recipient email is not configured." },
-        { status: 404 }
-      );
+    const user = await getUserByUsername(username);
+    const portfolio = user ? await getPortfolioByUserId(user.id) : null;
+    if (
+      !user ||
+      !portfolio?.is_published ||
+      parseSettings(portfolio.settings).hidden.includes("contact")
+    ) {
+      return reply(false, "This portfolio is not accepting messages.", 404);
     }
 
-    const transport = getTransport();
-    if (!transport) {
-      return NextResponse.json(
-        { ok: false, message: "SMTP is not configured." },
-        { status: 503 }
-      );
-    }
-
+    const sender = hashVisitor(request.headers);
     const { name, email, subject, message } = parsed.data;
-    const fromAddress = readEnv("SMTP_FROM") || readEnv("SMTP_USER") || "noreply@byop.dev";
 
-    const safeName = escapeHtml(name);
-    const safeEmail = escapeHtml(email);
-    const safeSubject = escapeHtml(subject);
-    const safeMessage = escapeHtml(message);
+    // Limits live in the insert, so they hold across serverless instances.
+    const saved = await sql`
+      insert into messages (user_id, sender_name, sender_email, subject, body, sender_hash)
+      select ${user.id}::uuid, ${name}, ${email}, ${subject}, ${message}, ${sender}
+      where (select count(*) from messages
+             where sender_hash = ${sender} and created_at > now() - interval '1 hour')
+            < ${MAX_PER_SENDER_PER_HOUR}::int
+        and (select count(*) from messages
+             where user_id = ${user.id}::uuid and created_at > now() - interval '1 hour')
+            < ${MAX_PER_INBOX_PER_HOUR}::int
+      returning id
+    `;
+    if (saved.length === 0) {
+      return reply(false, "Too many messages. Please try again later.", 429);
+    }
 
-    await transport.sendMail({
-      from: fromAddress,
-      to: user.email,
-      replyTo: {
-        name,
-        address: email
-      },
-      subject: `[BYOP Contact] ${subject}`,
-      text: [
-        `A new contact request was sent to your BYOP portfolio.`,
-        "",
-        `Sender Name: ${name}`,
-        `Sender Email: ${email}`,
-        "",
-        `Message:`,
-        message
-      ].join("\n"),
-      html: `
-        <div style="font-family: Arial, sans-serif; line-height: 1.5; color: #111;">
-          <h2 style="margin-bottom: 8px;">New BYOP Portfolio Contact</h2>
-          <p style="margin: 0 0 12px;">A visitor sent you a message from your BYOP portfolio.</p>
-          <p style="margin: 0;"><strong>Sender:</strong> ${safeName}</p>
-          <p style="margin: 0;"><strong>Email:</strong> ${safeEmail}</p>
-          <p style="margin: 12px 0 4px;"><strong>Subject:</strong> ${safeSubject}</p>
-          <p style="margin: 0; white-space: pre-wrap;">${safeMessage}</p>
-        </div>
-      `
-    });
+    // Email is an optional extra: the message is already in the owner's inbox.
+    if (user.email && isMailConfigured()) {
+      await sendContactMail({ to: user.email, name, email, subject, message }).catch((error) =>
+        console.error("[contact] Message saved, but email forwarding failed", error)
+      );
+    }
 
-    return NextResponse.json({ ok: true, message: "Message sent successfully." });
+    return reply(true, "Message sent successfully.");
   } catch (error) {
-    console.error("[contact] Failed to send portfolio contact email", error);
-    return NextResponse.json(
-      { ok: false, message: "Failed to send message. Please try again later." },
-      { status: 500 }
-    );
+    console.error("[contact] Failed to save message", error);
+    return reply(false, "Failed to send message. Please try again later.", 500);
   }
 }
