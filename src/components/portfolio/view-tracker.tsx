@@ -9,7 +9,7 @@ type ViewTrackerProps = {
 export function ViewTracker({ username }: ViewTrackerProps) {
   useEffect(() => {
     // The server ignores repeat views within 30 minutes, so don't spend a request on them.
-    const key = `byop:viewed:${username}`;
+    const key = `playfolio:viewed:${username}`;
     try {
       if (Date.now() - Number(sessionStorage.getItem(key)) < 30 * 60 * 1000) return;
       sessionStorage.setItem(key, String(Date.now()));

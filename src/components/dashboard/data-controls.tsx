@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 const downloads = [
-  { format: "backup", label: "Backup (JSON)", hint: "Restore it here or on another BYOP site" },
+  { format: "backup", label: "Backup (JSON)", hint: "Restore it here or on another Playfolio site" },
   { format: "html", label: "Static website (HTML)", hint: "Host it free on GitHub Pages" },
   { format: "readme", label: "GitHub profile README", hint: "For the repository named after you" },
   { format: "resume", label: "JSON Resume", hint: "Open format many resume tools read" }

@@ -35,19 +35,20 @@ const included = [
 ];
 
 export const metadata: Metadata = {
-  title: "Free Portfolio Generator for Developers",
-  description:
-    "BYOP helps you generate a free portfolio from GitHub and publish your portfolio in minutes.",
+  title: { absolute: "Playfolio: Free GitHub Portfolio Generator for Developers" },
+  description: `Turn your GitHub projects into a developer portfolio website. ${TEMPLATES.length} free templates, many with playable games. Free and open source.`,
   alternates: {
     canonical: "/"
   }
 };
 
 export default function HomePage() {
+  // WebSite is what search engines read the site name from
+  const website = { "@context": "https://schema.org", "@type": "WebSite", name: "Playfolio", url: siteUrl };
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "BYOP",
+    name: "Playfolio",
     applicationCategory: "WebApplication",
     operatingSystem: "Web",
     offers: {
@@ -56,7 +57,7 @@ export default function HomePage() {
       priceCurrency: "USD"
     },
     description:
-      "Generate a free developer portfolio from GitHub and publish it instantly.",
+      "Free portfolio generator that turns GitHub projects into a developer portfolio website.",
     url: siteUrl
   };
 
@@ -64,12 +65,12 @@ export default function HomePage() {
 
   return (
     <div className={`${display.variable} bg-background text-foreground`} style={{ "--font-inter-tight": "var(--font-display)" } as CSSProperties}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([website, structuredData]) }} />
 
       {/* Yellow by day, deep violet by night */}
       <div className="overflow-hidden bg-[#ffb400] pb-16 text-[#1b1238] [--shell:#6b4dff] dark:bg-[#1f1546] dark:text-white dark:[--shell:#ffb400]">
         <header className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-4 py-5 md:px-8">
-          <Link href="/" aria-label="BYOP home">
+          <Link href="/" aria-label="Playfolio home">
             <Logo className="dark:hidden" top="#1b1238" />
             <Logo className="hidden dark:inline-flex" bottom="#8f78ff" />
           </Link>
@@ -91,7 +92,7 @@ export default function HomePage() {
             <h1 className="font-heading text-[clamp(2.6rem,6vw,4.9rem)] leading-[1.02]">Make a portfolio people play</h1>
             <div>
               <p className="max-w-md text-lg font-medium leading-relaxed">
-                Import your GitHub projects, pick one of {TEMPLATES.length} templates and publish. Free and open source.
+                Playfolio is a free portfolio generator for developers. Import your GitHub projects, pick one of {TEMPLATES.length} templates and publish.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <StartButton className="bg-[#1b1238] text-white dark:bg-[#ffb400] dark:text-[#1b1238]" />
@@ -183,7 +184,7 @@ export default function HomePage() {
             <p className="mt-5 max-w-md text-lg font-medium">Your projects are already on GitHub. Give them a world to live in.</p>
             <StartButton className="mt-8 bg-[#ffb400] text-[#1b1238]" />
           </div>
-          <Image src="/images/hero.webp" alt="The BYOP mascot, a developer at a laptop" width={640} height={427} className="mx-auto h-auto w-full max-w-[560px]" />
+          <Image src="/images/hero.webp" alt="The Playfolio mascot, a developer at a laptop" width={640} height={427} className="mx-auto h-auto w-full max-w-[560px]" />
         </div>
       </section>
 

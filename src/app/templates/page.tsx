@@ -17,7 +17,7 @@ export default function TemplatesPage() {
     <main className="container py-8 md:py-14">
       <header className="mb-12 flex items-start justify-between gap-6">
         <div>
-          <Link href="/" aria-label="BYOP home">
+          <Link href="/" aria-label="Playfolio home">
             <Logo bottom="#8f78ff" />
           </Link>
           <h1 className="mt-6 font-heading text-4xl font-black tracking-tight md:text-6xl">

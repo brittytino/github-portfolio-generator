@@ -144,9 +144,9 @@ describe("visitor tracking", () => {
     expect(isBot("Mozilla/5.0 Firefox/130")).toBe(false);
     expect(getDevice("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)")).toBe("Mobile");
     expect(getDevice("Mozilla/5.0 (Linux; Android 14; Tablet)")).toBe("Tablet");
-    expect(getReferrerHost("https://www.google.com/search?q=x", "byop.dev")).toBe("google.com");
-    expect(getReferrerHost("https://byop.dev/x", "byop.dev")).toBeNull();
-    expect(getReferrerHost("not a url", "byop.dev")).toBeNull();
+    expect(getReferrerHost("https://www.google.com/search?q=x", "playfolio.dev")).toBe("google.com");
+    expect(getReferrerHost("https://playfolio.dev/x", "playfolio.dev")).toBeNull();
+    expect(getReferrerHost("not a url", "playfolio.dev")).toBeNull();
   });
 });
 

@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="public/icons/icon-384x384.png" width="150" alt="BYOP logo" />
+<img src="public/icons/icon-384x384.png" width="150" alt="Playfolio logo" />
 
-# BYOP - Build Your Own Portfolio
+# Playfolio - Free GitHub Portfolio Generator
 
 **Turn your GitHub projects into a portfolio people want to play with.**
 
@@ -11,7 +11,7 @@ Free and open source, with no paid tier.
 
 [Templates](#templates) · [Features](#features) · [Run it for free](#run-it-for-free) · [Development](#development)
 
-<img src="docs/images/home.webp" alt="BYOP home page" width="820" />
+<img src="docs/images/home.webp" alt="Playfolio home page" width="820" />
 
 </div>
 

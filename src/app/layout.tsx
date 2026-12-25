@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 
 import "@/app/globals.css";
 import { AppProviders } from "@/components/providers/app-providers";
+import { TEMPLATES } from "@/lib/templates";
 import { siteUrl } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -12,14 +13,16 @@ const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tig
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "BYOP - Build Your Own Portfolio",
-    template: "%s | BYOP"
+    default: "Playfolio: Free GitHub Portfolio Generator for Developers",
+    template: "%s | Playfolio"
   },
   description:
-    "Generate a free developer portfolio from GitHub and publish it instantly with BYOP.",
-  applicationName: "BYOP",
+    `Turn your GitHub projects into a developer portfolio website. ${TEMPLATES.length} free templates, many with playable games. Free and open source.`,
+  applicationName: "Playfolio",
   keywords: [
+    "Playfolio",
     "portfolio generator",
+    "GitHub portfolio generator",
     "free portfolio website",
     "build your own portfolio",
     "publish developer portfolio",
@@ -32,24 +35,24 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: siteUrl,
-    title: "BYOP - Build Your Own Portfolio",
+    title: "Playfolio: Free GitHub Portfolio Generator for Developers",
     description:
-      "Generate a free developer portfolio from GitHub and publish it instantly.",
-    siteName: "BYOP",
+      "Turn your GitHub projects into a developer portfolio website people want to play with.",
+    siteName: "Playfolio",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "BYOP - Build Your Own Portfolio"
+        alt: "Playfolio: Free GitHub Portfolio Generator for Developers"
       }
     ]
   },
   twitter: {
     card: "summary_large_image",
-    title: "BYOP - Build Your Own Portfolio",
+    title: "Playfolio: Free GitHub Portfolio Generator for Developers",
     description:
-      "Generate a free developer portfolio from GitHub and publish it instantly.",
+      "Turn your GitHub projects into a developer portfolio website people want to play with.",
     images: ["/og-image.png"]
   },
   icons: {

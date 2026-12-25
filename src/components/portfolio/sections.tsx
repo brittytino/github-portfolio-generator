@@ -557,7 +557,7 @@ export function Footer({ view }: TemplateProps) {
             <>
               {" · Built with "}
               <Link href="/" prefetch={false} className="underline underline-offset-4 hover:text-foreground">
-                BYOP
+                Playfolio
               </Link>
             </>
           ) : null}

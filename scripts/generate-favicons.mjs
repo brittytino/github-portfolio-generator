@@ -50,7 +50,7 @@ async function generateFaviconIco() {
 async function generateSafariPinnedTab() {
   const safariSvg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <path fill-rule="evenodd" d="M8 5h27a13.5 13.5 0 0 1 0 27H8zM19 11.5v14l12-7zM8 34h33a12.5 12.5 0 0 1 0 25H8zM24 40.5v4h-4v4h4v4h4v-4h4v-4h-4v-4z"/>
+  <path fill-rule="evenodd" d="M8 5h27a13.5 13.5 0 0 1 0 27H8zM19 11.5v14l12-7zM8 34h20v20a5 5 0 0 1-5 5H8zM16 40.5v4h-4v4h4v4h4v-4h4v-4h-4v-4z"/>
 </svg>`;
 
   await fs.writeFile(path.join(iconsDir, "safari-pinned-tab.svg"), safariSvg, "utf8");
@@ -58,9 +58,9 @@ async function generateSafariPinnedTab() {
 
 async function generateManifest() {
   const manifest = {
-    name: "BYOP - Build Your Own Portfolio",
-    short_name: "BYOP",
-    description: "Generate and publish your portfolio for free.",
+    name: "Playfolio: Free GitHub Portfolio Generator for Developers",
+    short_name: "Playfolio",
+    description: "Turn your GitHub projects into a playable developer portfolio, free.",
     start_url: "/",
     display: "standalone",
     background_color: "#1b1238",

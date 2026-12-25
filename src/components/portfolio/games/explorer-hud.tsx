@@ -27,10 +27,10 @@ export function ExplorerHud({ sections }: { sections: string[] }) {
       if (element) observer.observe(element);
     });
     const onAchievement = (event: Event) => setToast((event as CustomEvent<string>).detail);
-    window.addEventListener("byop:achievement", onAchievement);
+    window.addEventListener("playfolio:achievement", onAchievement);
     return () => {
       observer.disconnect();
-      window.removeEventListener("byop:achievement", onAchievement);
+      window.removeEventListener("playfolio:achievement", onAchievement);
     };
   }, [key]);
 

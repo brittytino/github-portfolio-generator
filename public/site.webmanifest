@@ -1,7 +1,7 @@
 {
-  "name": "BYOP - Build Your Own Portfolio",
-  "short_name": "BYOP",
-  "description": "Generate and publish your portfolio for free.",
+  "name": "Playfolio: Free GitHub Portfolio Generator for Developers",
+  "short_name": "Playfolio",
+  "description": "Turn your GitHub projects into a playable developer portfolio, free.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#1b1238",
