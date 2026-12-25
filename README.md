@@ -22,16 +22,30 @@ Free and open source, with no paid tier.
     <td width="50%"><img src="docs/images/racer.gif" alt="Night Drive: a car collecting skills on a road at sunset" /><br /><b>Night Drive</b>: collect skills, dodge cones</td>
     <td width="50%"><img src="docs/images/village.gif" alt="Pixel Village: a character walking between houses" /><br /><b>Pixel Village</b>: every house is a project</td>
   </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/tower.gif" alt="Tower Builder: a crane stacking floors named after skills" /><br /><b>Tower Builder</b>: stack your skills into a skyscraper</td>
+    <td width="50%"><img src="docs/images/garden.gif" alt="Night Garden: flowers growing in a moonlit meadow" /><br /><b>Night Garden</b>: plant glowing flowers</td>
+  </tr>
 </table>
 
 ## Templates
 
-All 26 are free, work with 12 palettes or your own accent color, and support light and dark mode.
+All 32 are free, work with 12 palettes or your own accent color, and support light and dark mode.
 Browse them live at `/templates`.
 
 ### Games and interactive scenes
 
 <table>
+  <tr>
+    <td width="33%" valign="top"><img src="public/templates/tower.webp" alt="Tower Builder template" /><br /><b>Tower Builder</b><br />Stack floors named after your skills with a crane</td>
+    <td width="33%" valign="top"><img src="public/templates/board.webp" alt="Board Game template" /><br /><b>Board Game</b><br />Roll the dice and land on projects and skills</td>
+    <td width="33%" valign="top"><img src="public/templates/beat.webp" alt="Beat Machine template" /><br /><b>Beat Machine</b><br />A working drum machine, with projects as records</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="public/templates/vault.webp" alt="Treasure Vault template" /><br /><b>Treasure Vault</b><br />Follow the treasure through a torch-lit dungeon</td>
+    <td width="33%" valign="top"><img src="public/templates/garden.webp" alt="Night Garden template" /><br /><b>Night Garden</b><br />Plant glowing flowers in a moonlit meadow</td>
+    <td width="33%" valign="top"><img src="public/templates/bugs.webp" alt="Bug Hunt template" /><br /><b>Bug Hunt</b><br />Squash bugs against the clock, spare the features</td>
+  </tr>
   <tr>
     <td width="33%" valign="top"><img src="public/templates/village.webp" alt="Pixel Village template" /><br /><b>Pixel Village</b><br />Walk through a village where every house is a project</td>
     <td width="33%" valign="top"><img src="public/templates/racer.webp" alt="Night Drive template" /><br /><b>Night Drive</b><br />A road racer that collects your skills past project billboards</td>
@@ -110,7 +124,7 @@ Browse them live at `/templates`.
 
 **Design**
 
-- 26 templates, five of them with a playable game
+- 32 templates, eleven of them with something to play
 - Generated artwork for every project without a screenshot, colored by the palette and stable per title
 - 12 color palettes, a custom accent color and 4 font choices
 - Live preview with your own content, and sections you can reorder or hide

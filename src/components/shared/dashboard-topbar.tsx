@@ -7,6 +7,7 @@ import { signOut } from "next-auth/react";
 
 import { Loader2, LogOut, UserCircle } from "lucide-react";
 
+import { Logo } from "@/components/shared/logo";
 import { setSignedInHint } from "@/components/shared/signed-in-hint";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -49,9 +50,9 @@ export function DashboardTopbar({
     <>
       <header className="mb-10 flex w-full items-center justify-between rounded-3xl border border-border glass bg-surface/75 px-6 py-4 shadow-[0_4px_20px_rgba(2,6,23,0.10)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)]">
       <div className="flex items-center gap-4">
-        <h1 className="font-heading text-xl font-bold tracking-tight">
-          BYOP<span className="text-primary">.</span>
-        </h1>
+        <Link href="/" aria-label="BYOP home" prefetch={false}>
+          <Logo bottom="#8f78ff" />
+        </Link>
       </div>
       <div className="flex items-center gap-3">
         <ThemeToggle />

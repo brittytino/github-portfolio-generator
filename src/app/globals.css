@@ -364,6 +364,10 @@ body {
 
 @keyframes swim { from { transform: translateX(105vw); } to { transform: translateX(-30vw); } }
 .swim { left: 0; animation: swim linear infinite; }
+.vinyl { animation: vinyl 3s linear infinite; }
+@keyframes vinyl { to { rotate: 360deg; } }
+.flame { animation: flame 0.9s ease-in-out infinite; transform-origin: 0 20px; }
+@keyframes flame { 50% { transform: scale(0.92, 1.12) skewX(4deg); } }
 .roster-frame { clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%); }
 
 .holo-scene { aspect-ratio: 5 / 7; perspective: 1100px; }

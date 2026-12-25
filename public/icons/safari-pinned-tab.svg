@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <circle cx="256" cy="256" r="240" fill="#0b0b0b"/>
-  <circle cx="256" cy="256" r="212" fill="none" stroke="#f5a300" stroke-width="18"/>
-  <text x="256" y="294" fill="#f5a300" text-anchor="middle" font-family="Arial, sans-serif" font-size="120" font-weight="700">B</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path fill-rule="evenodd" d="M8 5h27a13.5 13.5 0 0 1 0 27H8zM19 11.5v14l12-7zM8 34h33a12.5 12.5 0 0 1 0 25H8zM24 40.5v4h-4v4h4v4h4v-4h4v-4h-4v-4z"/>
 </svg>
