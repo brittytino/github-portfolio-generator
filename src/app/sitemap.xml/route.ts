@@ -1,13 +1,17 @@
 import { NextResponse } from "next/server";
 
 import { sql } from "@/lib/db";
+import { TEMPLATES } from "@/lib/templates";
+import { siteUrl } from "@/lib/site";
+
+// Built per request: a build-time copy would never list newly published portfolios.
+export const dynamic = "force-dynamic";
 
 type PublishedPortfolioRow = {
   username: string;
   updated_at: string;
 };
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://portfolio.tinobritty.in";
 
 export async function GET() {
   const staticUrls = [
@@ -16,7 +20,13 @@ export async function GET() {
       lastModified: new Date().toISOString(),
       changeFrequency: "daily",
       priority: "1.0"
-    }
+    },
+    ...["/templates", ...TEMPLATES.map((template) => `/templates/${template.id}`)].map((path) => ({
+      url: `${siteUrl}${path}`,
+      lastModified: new Date().toISOString(),
+      changeFrequency: "monthly",
+      priority: "0.6"
+    }))
   ];
 
   let publishedUrls: Array<{
@@ -41,7 +51,8 @@ export async function GET() {
       changeFrequency: "weekly",
       priority: "0.8"
     }));
-  } catch {
+  } catch (error) {
+    console.error("[sitemap] Could not list portfolios", error);
     publishedUrls = [];
   }
 
@@ -56,7 +67,8 @@ export async function GET() {
 
   return new NextResponse(xml, {
     headers: {
-      "Content-Type": "application/xml; charset=utf-8"
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": "public, max-age=0, s-maxage=3600"
     }
   });
 }

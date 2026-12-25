@@ -1,28 +1,26 @@
-import { ThemePicker } from "@/components/dashboard/theme-picker";
-import { Card } from "@/components/ui/card";
-import { auth } from "@/lib/auth";
-import { getPortfolioByUserId, getUserByGithubId } from "@/lib/repositories";
+import { DesignStudio } from "@/components/dashboard/design-studio";
+import { SectionsEditor } from "@/components/dashboard/sections-editor";
+import { requireUser } from "@/lib/dashboard";
+import { getPortfolioByUserId } from "@/lib/repositories";
+import { getPalette, resolveTemplate } from "@/lib/templates";
+import { parseSettings } from "@/lib/validation";
 
-export default async function ThemesPage() {
-  const session = await auth();
-  const user = await getUserByGithubId(session?.user.githubId ?? "");
-
-  if (!user) {
-    return null;
-  }
-
+export default async function DesignPage() {
+  const user = await requireUser();
   const portfolio = await getPortfolioByUserId(user.id);
+  const { order, hidden, font } = parseSettings(portfolio?.settings);
 
   return (
     <div className="space-y-6">
-      <Card>
-        <h2 className="text-xl font-semibold">Themes & Templates</h2>
-        <p className="mt-1 text-sm text-muted">Choose a theme and template style for your public portfolio.</p>
-        <p className="mt-3 text-xs text-muted">
-          Each option includes dark and light previews so you can pick the cleanest professional look.
-        </p>
-      </Card>
-      <ThemePicker activeTheme={portfolio?.theme ?? "midnight-inferno"} />
+      <DesignStudio
+        username={user.username}
+        initial={{
+          template: resolveTemplate(portfolio?.template, portfolio?.theme),
+          palette: getPalette(portfolio?.theme).id,
+          accent: portfolio?.accent ?? ""
+        }}
+      />
+      <SectionsEditor initial={{ order, hidden, font }} />
     </div>
   );
 }

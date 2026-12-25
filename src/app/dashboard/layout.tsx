@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 
 import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
 import { DashboardTopbar } from "@/components/shared/dashboard-topbar";
-import { auth } from "@/lib/auth";
-import { getUserByGithubId } from "@/lib/repositories";
+import { requireUser } from "@/lib/dashboard";
+import { getUnreadCount } from "@/lib/repositories";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -19,16 +18,8 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth();
-
-  if (!session?.user?.githubId) {
-    redirect("/");
-  }
-
-  const user = await getUserByGithubId(session.user.githubId);
-  if (!user) {
-    redirect("/");
-  }
+  const user = await requireUser();
+  const unread = await getUnreadCount(user.id);
 
   return (
     <div className="container py-8">
@@ -38,8 +29,8 @@ export default async function DashboardLayout({
         avatarUrl={user.avatar_url}
       />
       <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
-        <DashboardSidebar />
-        <section>{children}</section>
+        <DashboardSidebar unread={unread} />
+        <section className="min-w-0">{children}</section>
       </div>
     </div>
   );

@@ -27,129 +27,281 @@
     --primary-foreground: 0 0% 9%;
   }
 
-  .theme-ocean-breeze {
-    --background: 220 50% 4%; 
-    --foreground: 210 40% 98%;
-    --surface: 220 50% 8%; 
-    --muted: 220 20% 65%;
-    --border: 220 30% 15%; 
-    --input: 220 50% 8%;
-    --ring: 190 90% 50%; /* Cyan accent */
-    --primary: 190 90% 50%;
-    --primary-foreground: 0 0% 9%;
-  }
-  .light .theme-ocean-breeze,
-  .light.theme-ocean-breeze {
-    --background: 210 40% 99%; 
-    --foreground: 220 50% 10%;
-    --surface: 210 40% 96%; 
-    --muted: 220 20% 40%;
-    --border: 220 30% 85%; 
-    --input: 210 100% 100%;
-    --ring: 190 90% 40%; 
-    --primary: 190 90% 40%;
-    --primary-foreground: 0 0% 99%;
-  }
-
-  .theme-forest-whisper {
-    --background: 140 40% 4%;
-    --foreground: 140 30% 98%;
-    --surface: 140 40% 8%;
-    --muted: 140 20% 65%;
-    --border: 140 30% 15%;
-    --input: 140 40% 8%;
-    --ring: 130 60% 50%; /* Green accent */
-    --primary: 130 60% 50%;
-    --primary-foreground: 0 0% 9%;
-  }
-  .light .theme-forest-whisper,
-  .light.theme-forest-whisper {
-    --background: 140 20% 99%;
-    --foreground: 140 50% 10%;
-    --surface: 140 20% 96%;
-    --muted: 140 20% 40%;
-    --border: 140 20% 86%;
-    --input: 140 100% 100%;
-    --ring: 130 60% 40%;
-    --primary: 130 60% 40%;
-    --primary-foreground: 0 0% 99%;
-  }
-
-  .theme-sunset-glow {
-    --background: 280 40% 4%;
-    --foreground: 280 30% 98%;
-    --surface: 280 40% 8%;
-    --muted: 280 20% 65%;
-    --border: 280 30% 15%;
-    --input: 280 40% 8%;
-    --ring: 25 90% 55%; /* Sunset accent */
-    --primary: 25 90% 55%;
-    --primary-foreground: 0 0% 9%;
-  }
-  .light .theme-sunset-glow,
-  .light.theme-sunset-glow {
-    --background: 30 20% 99%;
-    --foreground: 280 50% 10%;
-    --surface: 30 20% 96%;
-    --muted: 280 20% 40%;
-    --border: 30 20% 86%;
-    --input: 30 100% 100%;
-    --ring: 25 90% 50%;
-    --primary: 25 90% 50%;
-    --primary-foreground: 0 0% 99%;
-  }
-
-  .theme-monochrome-exec {
-    --background: 0 0% 2%;
-    --foreground: 0 0% 100%;
-    --surface: 0 0% 8%;
-    --muted: 0 0% 60%;
-    --border: 0 0% 18%;
-    --input: 0 0% 10%;
-    --ring: 0 0% 100%;
-    --primary: 0 0% 100%;
-    --primary-foreground: 0 0% 0%;
-  }
-  .light .theme-monochrome-exec,
-  .light.theme-monochrome-exec {
-    --background: 0 0% 98%;
-    --foreground: 0 0% 5%;
-    --surface: 0 0% 100%;
-    --muted: 0 0% 40%;
-    --border: 0 0% 85%;
-    --input: 0 0% 100%;
-    --ring: 0 0% 5%;
-    --primary: 0 0% 5%;
-    --primary-foreground: 0 0% 100%;
-  }
-
-  .theme-rose-luxe {
-    --background: 338 46% 8%;
-    --foreground: 330 30% 98%;
-    --surface: 338 46% 13%;
-    --muted: 330 18% 68%;
-    --border: 338 28% 24%;
-    --input: 338 34% 15%;
-    --ring: 332 56% 66%;
-    --primary: 332 56% 66%;
-    --primary-foreground: 338 46% 10%;
-  }
-  .light .theme-rose-luxe,
-  .light.theme-rose-luxe {
-    --background: 332 60% 98%;
-    --foreground: 336 30% 14%;
-    --surface: 330 36% 96%;
-    --muted: 336 16% 42%;
-    --border: 336 24% 84%;
-    --input: 330 100% 100%;
-    --ring: 332 46% 56%;
-    --primary: 332 46% 56%;
-    --primary-foreground: 0 0% 100%;
-  }
-
   * {
     @apply border-border;
   }
+}
+
+/* Palettes stay outside @layer: their class names are built at runtime, so Tailwind
+   would treat layered copies as unused and strip them from the production build. */
+.theme-ocean-breeze {
+  --background: 220 50% 4%; 
+  --foreground: 210 40% 98%;
+  --surface: 220 50% 8%; 
+  --muted: 220 20% 65%;
+  --border: 220 30% 15%; 
+  --input: 220 50% 8%;
+  --ring: 190 90% 50%; /* Cyan accent */
+  --primary: 190 90% 50%;
+  --primary-foreground: 0 0% 9%;
+}
+.light .theme-ocean-breeze,
+.light.theme-ocean-breeze {
+  --background: 210 40% 99%; 
+  --foreground: 220 50% 10%;
+  --surface: 210 40% 96%; 
+  --muted: 220 20% 40%;
+  --border: 220 30% 85%; 
+  --input: 210 100% 100%;
+  --ring: 190 90% 40%; 
+  --primary: 190 90% 40%;
+  --primary-foreground: 0 0% 99%;
+}
+
+.theme-forest-whisper {
+  --background: 140 40% 4%;
+  --foreground: 140 30% 98%;
+  --surface: 140 40% 8%;
+  --muted: 140 20% 65%;
+  --border: 140 30% 15%;
+  --input: 140 40% 8%;
+  --ring: 130 60% 50%; /* Green accent */
+  --primary: 130 60% 50%;
+  --primary-foreground: 0 0% 9%;
+}
+.light .theme-forest-whisper,
+.light.theme-forest-whisper {
+  --background: 140 20% 99%;
+  --foreground: 140 50% 10%;
+  --surface: 140 20% 96%;
+  --muted: 140 20% 40%;
+  --border: 140 20% 86%;
+  --input: 140 100% 100%;
+  --ring: 130 60% 40%;
+  --primary: 130 60% 40%;
+  --primary-foreground: 0 0% 99%;
+}
+
+.theme-sunset-glow {
+  --background: 280 40% 4%;
+  --foreground: 280 30% 98%;
+  --surface: 280 40% 8%;
+  --muted: 280 20% 65%;
+  --border: 280 30% 15%;
+  --input: 280 40% 8%;
+  --ring: 25 90% 55%; /* Sunset accent */
+  --primary: 25 90% 55%;
+  --primary-foreground: 0 0% 9%;
+}
+.light .theme-sunset-glow,
+.light.theme-sunset-glow {
+  --background: 30 20% 99%;
+  --foreground: 280 50% 10%;
+  --surface: 30 20% 96%;
+  --muted: 280 20% 40%;
+  --border: 30 20% 86%;
+  --input: 30 100% 100%;
+  --ring: 25 90% 50%;
+  --primary: 25 90% 50%;
+  --primary-foreground: 0 0% 99%;
+}
+
+.theme-monochrome-exec {
+  --background: 0 0% 2%;
+  --foreground: 0 0% 100%;
+  --surface: 0 0% 8%;
+  --muted: 0 0% 60%;
+  --border: 0 0% 18%;
+  --input: 0 0% 10%;
+  --ring: 0 0% 100%;
+  --primary: 0 0% 100%;
+  --primary-foreground: 0 0% 0%;
+}
+.light .theme-monochrome-exec,
+.light.theme-monochrome-exec {
+  --background: 0 0% 98%;
+  --foreground: 0 0% 5%;
+  --surface: 0 0% 100%;
+  --muted: 0 0% 40%;
+  --border: 0 0% 85%;
+  --input: 0 0% 100%;
+  --ring: 0 0% 5%;
+  --primary: 0 0% 5%;
+  --primary-foreground: 0 0% 100%;
+}
+
+.theme-rose-luxe {
+  --background: 338 46% 8%;
+  --foreground: 330 30% 98%;
+  --surface: 338 46% 13%;
+  --muted: 330 18% 68%;
+  --border: 338 28% 24%;
+  --input: 338 34% 15%;
+  --ring: 332 56% 66%;
+  --primary: 332 56% 66%;
+  --primary-foreground: 338 46% 10%;
+}
+.light .theme-rose-luxe,
+.light.theme-rose-luxe {
+  --background: 332 60% 98%;
+  --foreground: 336 30% 14%;
+  --surface: 330 36% 96%;
+  --muted: 336 16% 42%;
+  --border: 336 24% 84%;
+  --input: 330 100% 100%;
+  --ring: 332 46% 56%;
+  --primary: 332 46% 56%;
+  --primary-foreground: 0 0% 100%;
+}
+
+.theme-nord-frost {
+  --background: 220 17% 17%;
+  --foreground: 218 27% 94%;
+  --surface: 220 16% 22%;
+  --muted: 220 16% 68%;
+  --border: 220 16% 34%;
+  --input: 220 16% 22%;
+  --ring: 193 43% 67%;
+  --primary: 193 43% 67%;
+  --primary-foreground: 0 0% 7%;
+}
+
+.light .theme-nord-frost,
+.light.theme-nord-frost {
+  --background: 210 33% 98%;
+  --foreground: 220 16% 22%;
+  --surface: 216 29% 93%;
+  --muted: 216 18% 36%;
+  --border: 216 29% 81%;
+  --input: 216 29% 93%;
+  --ring: 193 43% 38%;
+  --primary: 193 43% 38%;
+  --primary-foreground: 0 0% 100%;
+}
+
+.theme-dracula-night {
+  --background: 235 15% 14%;
+  --foreground: 60 30% 96%;
+  --surface: 231 15% 18%;
+  --muted: 231 15% 68%;
+  --border: 231 15% 30%;
+  --input: 231 15% 18%;
+  --ring: 265 89% 78%;
+  --primary: 265 89% 78%;
+  --primary-foreground: 0 0% 7%;
+}
+
+.light .theme-dracula-night,
+.light.theme-dracula-night {
+  --background: 252 100% 99%;
+  --foreground: 231 15% 18%;
+  --surface: 254 62% 96%;
+  --muted: 254 18% 36%;
+  --border: 254 30% 84%;
+  --input: 254 62% 96%;
+  --ring: 265 89% 62%;
+  --primary: 265 89% 62%;
+  --primary-foreground: 0 0% 100%;
+}
+
+.theme-solar-paper {
+  --background: 192 100% 11%;
+  --foreground: 44 87% 94%;
+  --surface: 192 81% 14%;
+  --muted: 192 18% 68%;
+  --border: 192 30% 26%;
+  --input: 192 81% 14%;
+  --ring: 175 59% 40%;
+  --primary: 175 59% 40%;
+  --primary-foreground: 0 0% 7%;
+}
+
+.light .theme-solar-paper,
+.light.theme-solar-paper {
+  --background: 44 87% 94%;
+  --foreground: 192 81% 14%;
+  --surface: 46 42% 88%;
+  --muted: 46 18% 36%;
+  --border: 46 30% 76%;
+  --input: 46 42% 88%;
+  --ring: 175 59% 31%;
+  --primary: 175 59% 31%;
+  --primary-foreground: 0 0% 100%;
+}
+
+.theme-cyber-neon {
+  --background: 260 50% 5%;
+  --foreground: 260 100% 97%;
+  --surface: 261 47% 10%;
+  --muted: 261 18% 68%;
+  --border: 261 30% 22%;
+  --input: 261 47% 10%;
+  --ring: 330 100% 59%;
+  --primary: 330 100% 59%;
+  --primary-foreground: 0 0% 7%;
+}
+
+.light .theme-cyber-neon,
+.light.theme-cyber-neon {
+  --background: 280 100% 99%;
+  --foreground: 267 55% 13%;
+  --surface: 280 65% 95%;
+  --muted: 280 18% 36%;
+  --border: 280 30% 83%;
+  --input: 280 65% 95%;
+  --ring: 330 100% 44%;
+  --primary: 330 100% 44%;
+  --primary-foreground: 0 0% 100%;
+}
+
+.theme-coffee-house {
+  --background: 24 28% 7%;
+  --foreground: 32 52% 94%;
+  --surface: 24 27% 11%;
+  --muted: 24 18% 68%;
+  --border: 24 27% 23%;
+  --input: 24 27% 11%;
+  --ring: 30 54% 54%;
+  --primary: 30 54% 54%;
+  --primary-foreground: 0 0% 7%;
+}
+
+.light .theme-coffee-house,
+.light.theme-coffee-house {
+  --background: 33 53% 97%;
+  --foreground: 25 33% 13%;
+  --surface: 33 43% 91%;
+  --muted: 33 18% 36%;
+  --border: 33 30% 79%;
+  --input: 33 43% 91%;
+  --ring: 30 54% 39%;
+  --primary: 30 54% 39%;
+  --primary-foreground: 0 0% 100%;
+}
+
+.theme-phosphor {
+  --background: 137 54% 3%;
+  --foreground: 133 100% 92%;
+  --surface: 135 43% 5%;
+  --muted: 135 18% 68%;
+  --border: 135 30% 17%;
+  --input: 135 43% 5%;
+  --ring: 138 69% 55%;
+  --primary: 138 69% 55%;
+  --primary-foreground: 0 0% 7%;
+}
+
+.light .theme-phosphor,
+.light.theme-phosphor {
+  --background: 132 38% 97%;
+  --foreground: 134 53% 9%;
+  --surface: 131 31% 93%;
+  --muted: 131 18% 36%;
+  --border: 131 30% 81%;
+  --input: 131 31% 93%;
+  --ring: 138 69% 30%;
+  --primary: 138 69% 30%;
+  --primary-foreground: 0 0% 100%;
 }
 
 body {
@@ -191,4 +343,15 @@ body {
 
 .light .noise::before {
   background-image: radial-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

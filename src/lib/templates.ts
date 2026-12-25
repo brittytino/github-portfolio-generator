@@ -1,0 +1,85 @@
+export const TEMPLATES = [
+  { id: "cinematic", name: "Cinematic Clean", description: "Centered hero with glass panels", tags: ["bold", "dark"] },
+  { id: "swipe", name: "Bento Deck", description: "Projects beside a compact info column", tags: ["modern", "grid"] },
+  { id: "editorial", name: "Editorial Grid", description: "Serif headlines and generous whitespace", tags: ["writer", "elegant"] },
+  { id: "executive", name: "Executive Sidebar", description: "Sticky profile sidebar, corporate tone", tags: ["professional"] },
+  { id: "monolith", name: "Monolith", description: "Hard edges, heavy type, offset shadows", tags: ["brutalist", "bold"] },
+  { id: "atelier", name: "Atelier Signature", description: "Soft oversized curves for creative work", tags: ["creative", "elegant"] },
+  { id: "terminal", name: "Terminal", description: "Your portfolio as a shell session", tags: ["developer", "mono"] },
+  { id: "ide", name: "Code Editor", description: "File tree, tabs and line numbers", tags: ["developer", "mono"] },
+  { id: "timeline", name: "Career Timeline", description: "Experience first, on a vertical timeline", tags: ["professional", "experienced"] },
+  { id: "newspaper", name: "Front Page", description: "A broadsheet with columns and a masthead", tags: ["creative", "writer"] },
+  { id: "split", name: "Split Screen", description: "Fixed intro on the left, work on the right", tags: ["modern", "bold"] },
+  { id: "minimal", name: "Minimal", description: "One quiet column, text first", tags: ["simple", "writer"] },
+  { id: "retro", name: "Retro Desktop", description: "Nineties windows with title bars", tags: ["creative", "playful"] },
+  { id: "showcase", name: "Project Showcase", description: "Large alternating project case studies", tags: ["creative", "visual"] }
+] as const;
+
+export type TemplateId = (typeof TEMPLATES)[number]["id"];
+
+type Palette = {
+  id: string;
+  name: string;
+  description: string;
+  /** Layout used by portfolios saved before layouts and palettes were separate. */
+  legacyTemplate?: TemplateId;
+  /** Hex copies of the CSS variables in globals.css, for previews, OG images and exports. */
+  dark: { background: string; surface: string; foreground: string };
+  light: { background: string; surface: string; foreground: string };
+  accent: string;
+};
+
+export const PALETTES: readonly Palette[] = [
+  { id: "midnight-inferno", name: "Midnight Inferno", description: "Black canvas, amber glow", legacyTemplate: "cinematic", dark: { background: "#000000", surface: "#0a0a0a", foreground: "#fafafa" }, light: { background: "#ffffff", surface: "#fafafa", foreground: "#171717" }, accent: "#ffbf00" },
+  { id: "ocean-breeze", name: "Ocean Breeze", description: "Deep blue with bright cyan", legacyTemplate: "swipe", dark: { background: "#05080f", surface: "#0a121f", foreground: "#f8fafc" }, light: { background: "#fbfcfd", surface: "#f0f5fa", foreground: "#0d1526" }, accent: "#0dcaf2" },
+  { id: "forest-whisper", name: "Forest Whisper", description: "Dark greens with fresh lime", legacyTemplate: "editorial", dark: { background: "#060e09", surface: "#0c1d12", foreground: "#f8fbf9" }, light: { background: "#fcfdfc", surface: "#f3f7f4", foreground: "#0d2615" }, accent: "#33cc4d" },
+  { id: "sunset-glow", name: "Sunset Glow", description: "Royal violet with warm orange", legacyTemplate: "executive", dark: { background: "#0b060e", surface: "#170c1d", foreground: "#fbf8fb" }, light: { background: "#fdfcfc", surface: "#f7f5f3", foreground: "#1e0d26" }, accent: "#f47d25" },
+  { id: "monochrome-exec", name: "Monochrome Exec", description: "Pure black and white", legacyTemplate: "monolith", dark: { background: "#050505", surface: "#141414", foreground: "#ffffff" }, light: { background: "#fafafa", surface: "#ffffff", foreground: "#0d0d0d" }, accent: "#808080" },
+  { id: "rose-luxe", name: "Rose Luxe", description: "Burgundy depth with rose gold", legacyTemplate: "atelier", dark: { background: "#1e0b12", surface: "#30121e", foreground: "#fbf8fa" }, light: { background: "#fdf7fa", surface: "#f8f1f5", foreground: "#2e1921" }, accent: "#d978a5" },
+  { id: "nord-frost", name: "Nord Frost", description: "Arctic slate and pale ice", dark: { background: "#242933", surface: "#2e3440", foreground: "#eceff4" }, light: { background: "#f7f9fb", surface: "#e9edf3", foreground: "#2e3440" }, accent: "#88c0d0" },
+  { id: "dracula-night", name: "Dracula Night", description: "Ink purple with electric violet", dark: { background: "#1e1f29", surface: "#282a36", foreground: "#f8f8f2" }, light: { background: "#fbfaff", surface: "#f1eefb", foreground: "#282a36" }, accent: "#bd93f9" },
+  { id: "solar-paper", name: "Solar Paper", description: "Warm paper and deep teal", dark: { background: "#002b36", surface: "#073642", foreground: "#fdf6e3" }, light: { background: "#fdf6e3", surface: "#eee8d5", foreground: "#073642" }, accent: "#2aa198" },
+  { id: "cyber-neon", name: "Cyber Neon", description: "Near-black with hot magenta", dark: { background: "#0a0612", surface: "#150d24", foreground: "#f5f0ff" }, light: { background: "#fdf9ff", surface: "#f6ecfb", foreground: "#1f0f33" }, accent: "#ff2e97" },
+  { id: "coffee-house", name: "Coffee House", description: "Espresso, cream and caramel", dark: { background: "#17110d", surface: "#231a14", foreground: "#f7efe6" }, light: { background: "#fbf7f2", surface: "#f2e9de", foreground: "#2c1f16" }, accent: "#c98b4b" },
+  { id: "phosphor", name: "Phosphor", description: "Black glass, terminal green", dark: { background: "#030a05", surface: "#08140b", foreground: "#d7ffe0" }, light: { background: "#f6fbf7", surface: "#e8f3ea", foreground: "#0b2411" }, accent: "#3ddc6d" }
+];
+
+export const DEFAULT_PALETTE = PALETTES[0];
+
+export function getPalette(id?: string | null): Palette {
+  return PALETTES.find((palette) => palette.id === id) ?? DEFAULT_PALETTE;
+}
+
+export function isPaletteId(id: unknown): id is string {
+  return PALETTES.some((palette) => palette.id === id);
+}
+
+export function isTemplateId(id: unknown): id is TemplateId {
+  return TEMPLATES.some((template) => template.id === id);
+}
+
+/** Explicit template first, then the palette's original layout, then the default. */
+export function resolveTemplate(template?: string | null, paletteId?: string | null): TemplateId {
+  if (isTemplateId(template)) {
+    return template;
+  }
+  return getPalette(paletteId).legacyTemplate ?? "cinematic";
+}
+
+/** Palette each layout is shown with in the gallery. */
+export const DEMO_PALETTES: Record<TemplateId, string> = {
+  cinematic: "midnight-inferno",
+  swipe: "ocean-breeze",
+  editorial: "forest-whisper",
+  executive: "sunset-glow",
+  monolith: "monochrome-exec",
+  atelier: "rose-luxe",
+  terminal: "phosphor",
+  ide: "dracula-night",
+  timeline: "nord-frost",
+  newspaper: "monochrome-exec",
+  split: "cyber-neon",
+  minimal: "solar-paper",
+  retro: "coffee-house",
+  showcase: "ocean-breeze"
+};

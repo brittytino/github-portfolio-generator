@@ -1,20 +1,19 @@
 import { NextResponse } from "next/server";
 
-import { auth } from "@/lib/auth";
-import { getGitHubRepos } from "@/lib/github";
+import { getGitHubToken } from "@/lib/auth";
+import { getGitHubRepos, GitHubError } from "@/lib/github";
 
 export async function GET() {
-  const session = await auth();
-
-  if (!session?.accessToken) {
+  const token = await getGitHubToken();
+  if (!token) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
-    const repos = await getGitHubRepos(session.accessToken);
-    return NextResponse.json({ repos });
+    return NextResponse.json({ repos: await getGitHubRepos(token) });
   } catch (error) {
     console.error("[github] Failed to fetch repositories", error);
-    return NextResponse.json({ error: "Failed to fetch repositories" }, { status: 502 });
+    const message = error instanceof GitHubError ? error.message : "Could not reach GitHub.";
+    return NextResponse.json({ error: message }, { status: 502 });
   }
 }

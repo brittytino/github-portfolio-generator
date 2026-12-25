@@ -1,15 +1,34 @@
 import { neon } from "@neondatabase/serverless";
+import { Pool } from "pg";
 
-type TableRow = {
-  table_name: string;
-};
+type QueryFn = (text: string, values: unknown[]) => Promise<unknown[]>;
 
-const REQUIRED_TABLES = ["users", "portfolios", "projects"] as const;
+/** Newest column of each table: catches an outdated schema as well as a missing one. */
+const REQUIRED_COLUMNS = [
+  "users.testimonials",
+  "portfolios.settings",
+  "projects.sort_order",
+  "portfolio_views.country",
+  "messages.is_read"
+] as const;
 
-let dbClient: ReturnType<typeof neon> | null = null;
+const globalDb = globalThis as typeof globalThis & { __byopQuery?: QueryFn };
 let schemaCheckPromise: Promise<void> | null = null;
 
-function getDatabaseUrl() {
+export function isNeonUrl(databaseUrl: string) {
+  try {
+    return new URL(databaseUrl).hostname.endsWith(".neon.tech");
+  } catch {
+    return false;
+  }
+}
+
+/** Neon's HTTP driver for Neon URLs, a pooled connection for any other Postgres. */
+function getQuery(): QueryFn {
+  if (globalDb.__byopQuery) {
+    return globalDb.__byopQuery;
+  }
+
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
     throw new Error(
@@ -17,36 +36,33 @@ function getDatabaseUrl() {
     );
   }
 
-  return databaseUrl;
-}
-
-export function getDbClient() {
-  if (!dbClient) {
-    dbClient = neon(getDatabaseUrl());
+  let query: QueryFn;
+  if (isNeonUrl(databaseUrl)) {
+    const client = neon(databaseUrl);
+    query = async (text, values) => (await client(text, values as never[])) as unknown[];
+  } else {
+    const pool = new Pool({ connectionString: databaseUrl, max: 5 });
+    // An idle connection dropping must not crash the process.
+    pool.on("error", (error) => console.error("[db] Idle connection error", error));
+    query = async (text, values) => (await pool.query(text, values)).rows;
   }
 
-  return dbClient;
+  globalDb.__byopQuery = query;
+  return query;
 }
 
 async function validateSchema() {
-  const client = getDbClient();
-  const rows = (await client`
-    select table_name
-    from information_schema.tables
-    where table_schema = 'public'
-  `) as TableRow[];
+  const rows = (await getQuery()(
+    "select table_name, column_name from information_schema.columns where table_schema = 'public'",
+    []
+  )) as Array<{ table_name: string; column_name: string }>;
 
-  const existingTables = new Set(rows.map((row) => row.table_name));
-  const missingTables = REQUIRED_TABLES.filter((table) => !existingTables.has(table));
+  const existing = new Set(rows.map((row) => `${row.table_name}.${row.column_name}`));
+  const missing = REQUIRED_COLUMNS.filter((column) => !existing.has(column));
 
-  if (missingTables.length > 0) {
-    console.error("[db] Missing required tables.", {
-      missingTables,
-      hint: "Run `npm run db:setup` or execute db/schema.sql in Neon SQL editor."
-    });
-
+  if (missing.length > 0) {
     throw new Error(
-      `Database schema incomplete. Missing tables: ${missingTables.join(", ")}. Run db/schema.sql first.`
+      `Database schema is missing or out of date (${missing.join(", ")}). Run \`npm run db:setup\`.`
     );
   }
 }
@@ -66,11 +82,12 @@ export async function ensureSchemaReady() {
   await schemaCheckPromise;
 }
 
+/** Tagged template: every interpolation becomes a bound parameter. */
 export async function sql<T = Record<string, unknown>>(
   strings: TemplateStringsArray,
   ...values: unknown[]
 ) {
   await ensureSchemaReady();
-  const client = getDbClient();
-  return (await client(strings, ...values)) as T[];
+  const text = strings.reduce((acc, part, index) => `${acc}$${index}${part}`);
+  return (await getQuery()(text, values)) as T[];
 }

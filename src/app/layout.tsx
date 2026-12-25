@@ -4,10 +4,10 @@ import { Analytics } from "@vercel/analytics/next";
 
 import "@/app/globals.css";
 import { AppProviders } from "@/components/providers/app-providers";
+import { siteUrl } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight" });
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://portfolio.tinobritty.in";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -98,7 +98,8 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${interTight.variable} font-sans`}>
         <AppProviders>{children}</AppProviders>
-        <Analytics />
+        {/* Only exists on Vercel. Elsewhere its script would 404. */}
+        {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
   );

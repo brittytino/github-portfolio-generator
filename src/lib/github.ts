@@ -1,13 +1,7 @@
-type GitHubRepoCacheEntry = {
-  data: GitHubRepo[];
-  expiresAt: number;
-};
+import "server-only";
 
-type GitHubCacheGlobal = typeof globalThis & {
-  __devfolioxGitHubRepoCache?: Map<string, GitHubRepoCacheEntry>;
-};
-
-const GITHUB_REPO_CACHE_TTL_MS = 60_000;
+const REPO_CACHE_TTL_MS = 60_000;
+const MAX_PAGES = 5;
 
 export type GitHubRepo = {
   id: number;
@@ -16,73 +10,92 @@ export type GitHubRepo = {
   html_url: string;
   homepage: string | null;
   language: string | null;
+  topics: string[];
   stargazers_count: number;
+  fork: boolean;
+  archived: boolean;
+  private: boolean;
 };
 
-function getRepoCache() {
-  const globalCache = globalThis as GitHubCacheGlobal;
-  if (!globalCache.__devfolioxGitHubRepoCache) {
-    globalCache.__devfolioxGitHubRepoCache = new Map();
-  }
+export type GitHubProfile = {
+  name: string | null;
+  bio: string | null;
+  location: string | null;
+  blog: string | null;
+  company: string | null;
+  twitter_username: string | null;
+};
 
-  return globalCache.__devfolioxGitHubRepoCache;
-}
+type RepoCache = Map<string, { data: GitHubRepo[]; expiresAt: number }>;
+const globalCache = globalThis as typeof globalThis & { __byopRepoCache?: RepoCache };
+const repoCache: RepoCache = (globalCache.__byopRepoCache ??= new Map());
 
-export async function getGitHubRepos(accessToken: string): Promise<GitHubRepo[]> {
-  if (!accessToken) {
-    throw new Error("Missing GitHub access token");
-  }
+export class GitHubError extends Error {}
 
-  const cache = getRepoCache();
-  const now = Date.now();
-
-  for (const [key, value] of cache.entries()) {
-    if (value.expiresAt <= now) {
-      cache.delete(key);
-    }
-  }
-
-  const cached = cache.get(accessToken);
-  if (cached && cached.expiresAt > now) {
-    return cached.data;
-  }
-
-  const response = await fetch("https://api.github.com/user/repos?per_page=100&sort=updated", {
+async function githubFetch<T>(path: string, accessToken: string): Promise<T> {
+  const response = await fetch(`${process.env.GITHUB_API_URL || "https://api.github.com"}${path}`, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
       Accept: "application/vnd.github+json"
     },
-    cache: "no-store"
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000)
   });
 
+  if (response.status === 401) {
+    throw new GitHubError("Your GitHub session expired. Sign out and back in.");
+  }
+  if (response.status === 403 || response.status === 429) {
+    throw new GitHubError("GitHub's rate limit was reached. Try again in a few minutes.");
+  }
   if (!response.ok) {
-    throw new Error(`GitHub repo fetch failed with status ${response.status}`);
+    throw new GitHubError(`GitHub returned an error (${response.status}).`);
+  }
+  return (await response.json()) as T;
+}
+
+export async function getGitHubRepos(
+  accessToken: string,
+  { fresh = false } = {}
+): Promise<GitHubRepo[]> {
+  const now = Date.now();
+  for (const [key, value] of repoCache) {
+    if (value.expiresAt <= now) repoCache.delete(key);
   }
 
-  const payload = (await response.json()) as Array<{
-    id: number;
-    name: string;
-    description: string | null;
-    html_url: string;
-    homepage: string | null;
-    language: string | null;
-    stargazers_count: number;
-  }>;
+  const cached = repoCache.get(accessToken);
+  if (cached && !fresh) {
+    return cached.data;
+  }
 
-  const repos: GitHubRepo[] = payload.map((repo) => ({
-    id: repo.id,
-    name: repo.name,
-    description: repo.description,
-    html_url: repo.html_url,
-    homepage: repo.homepage,
-    language: repo.language,
-    stargazers_count: repo.stargazers_count
-  }));
+  const repos: GitHubRepo[] = [];
+  for (let page = 1; page <= MAX_PAGES; page += 1) {
+    const batch = await githubFetch<GitHubRepo[]>(
+      `/user/repos?per_page=100&sort=updated&page=${page}`,
+      accessToken
+    );
+    repos.push(
+      ...batch.map((repo) => ({
+        id: repo.id,
+        name: repo.name,
+        description: repo.description,
+        html_url: repo.html_url,
+        homepage: repo.homepage,
+        language: repo.language,
+        topics: repo.topics ?? [],
+        stargazers_count: repo.stargazers_count,
+        fork: repo.fork,
+        archived: repo.archived,
+        private: repo.private
+      }))
+    );
+    if (batch.length < 100) break;
+  }
 
-  cache.set(accessToken, {
-    data: repos,
-    expiresAt: now + GITHUB_REPO_CACHE_TTL_MS
-  });
-
+  repoCache.set(accessToken, { data: repos, expiresAt: now + REPO_CACHE_TTL_MS });
   return repos;
+}
+
+export function getGitHubProfile(accessToken: string) {
+  return githubFetch<GitHubProfile>("/user", accessToken);
 }

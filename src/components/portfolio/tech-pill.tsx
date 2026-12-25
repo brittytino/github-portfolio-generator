@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import type { IconType } from "react-icons";
 import {
   SiAndroid,
@@ -127,11 +128,11 @@ type TechPillProps = {
 };
 
 export function TechPill({ tech, variant = "secondary", className }: TechPillProps) {
-  const Icon = getTechIcon(tech);
+  const icon = getTechIcon(tech);
 
   return (
     <Badge variant={variant} className={className}>
-      {Icon ? <Icon className="mr-1.5 h-3.5 w-3.5" /> : null}
+      {icon ? createElement(icon, { className: "mr-1.5 h-3.5 w-3.5" }) : null}
       {tech}
     </Badge>
   );
