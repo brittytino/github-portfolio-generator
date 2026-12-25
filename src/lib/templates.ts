@@ -1,4 +1,10 @@
 export const TEMPLATES = [
+  { id: "tower", name: "Tower Builder", description: "Stack floors named after your skills with a crane", tags: ["game"] },
+  { id: "board", name: "Board Game", description: "Roll the dice and land on projects and skills", tags: ["game"] },
+  { id: "beat", name: "Beat Machine", description: "A working drum machine, with projects as records", tags: ["game"] },
+  { id: "vault", name: "Treasure Vault", description: "Follow the treasure through a torch-lit dungeon", tags: ["game"] },
+  { id: "garden", name: "Night Garden", description: "Plant glowing flowers in a moonlit meadow", tags: ["game"] },
+  { id: "bugs", name: "Bug Hunt", description: "Squash bugs against the clock, spare the features", tags: ["game"] },
   { id: "village", name: "Pixel Village", description: "Walk through a village where every house is a project", tags: ["game"] },
   { id: "racer", name: "Night Drive", description: "A road racer that collects your skills past project billboards", tags: ["game"] },
   { id: "quest", name: "Pixel Quest", description: "A playable pixel runner where visitors collect your skills", tags: ["game"] },
@@ -82,6 +88,12 @@ export function resolveTemplate(template?: string | null, paletteId?: string | n
 
 /** Palette each layout is shown with in the gallery. */
 export const DEMO_PALETTES: Record<TemplateId, string> = {
+  tower: "ocean-breeze",
+  board: "dracula-night",
+  beat: "cyber-neon",
+  vault: "midnight-inferno",
+  garden: "rose-luxe",
+  bugs: "solar-paper",
   village: "forest-whisper",
   racer: "midnight-inferno",
   match: "solar-paper",

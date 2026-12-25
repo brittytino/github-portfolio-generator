@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { TemplateThumbnail } from "@/components/portfolio/template-thumbnail";
+import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { PALETTES, TEMPLATES } from "@/lib/templates";
 
@@ -16,8 +17,8 @@ export default function TemplatesPage() {
     <main className="container py-8 md:py-14">
       <header className="mb-12 flex items-start justify-between gap-6">
         <div>
-          <Link href="/" className="text-sm text-muted underline underline-offset-4 hover:text-foreground">
-            BYOP home
+          <Link href="/" aria-label="BYOP home">
+            <Logo bottom="#8f78ff" />
           </Link>
           <h1 className="mt-6 font-heading text-4xl font-black tracking-tight md:text-6xl">
             {TEMPLATES.length} templates, all free

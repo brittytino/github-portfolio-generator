@@ -9,7 +9,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 
-const sourcePngPath = path.join(rootDir, "src", "public", "logo.png");
+const sourcePath = path.join(rootDir, "src", "public", "logo.svg");
 const publicDir = path.join(rootDir, "public");
 const iconsDir = path.join(publicDir, "icons");
 
@@ -22,7 +22,7 @@ async function ensureDirs() {
 async function generatePngs() {
   for (const size of sizes) {
     const outputPath = path.join(iconsDir, `icon-${size}x${size}.png`);
-    await sharp(sourcePngPath)
+    await sharp(sourcePath, { density: 600 })
       .resize(size, size, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
       .png({ quality: 100, compressionLevel: 9 })
       .toFile(outputPath);
@@ -30,8 +30,9 @@ async function generatePngs() {
 }
 
 async function generateAppleTouchIcon() {
-  await sharp(sourcePngPath)
+  await sharp(sourcePath, { density: 600 })
     .resize(180, 180, { fit: "cover" })
+    .flatten({ background: "#1b1238" })
     .png({ quality: 100, compressionLevel: 9 })
     .toFile(path.join(iconsDir, "apple-touch-icon.png"));
 }
@@ -48,10 +49,8 @@ async function generateFaviconIco() {
 
 async function generateSafariPinnedTab() {
   const safariSvg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <circle cx="256" cy="256" r="240" fill="#0b0b0b"/>
-  <circle cx="256" cy="256" r="212" fill="none" stroke="#f5a300" stroke-width="18"/>
-  <text x="256" y="294" fill="#f5a300" text-anchor="middle" font-family="Arial, sans-serif" font-size="120" font-weight="700">B</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path fill-rule="evenodd" d="M8 5h27a13.5 13.5 0 0 1 0 27H8zM19 11.5v14l12-7zM8 34h33a12.5 12.5 0 0 1 0 25H8zM24 40.5v4h-4v4h4v4h4v-4h4v-4h-4v-4z"/>
 </svg>`;
 
   await fs.writeFile(path.join(iconsDir, "safari-pinned-tab.svg"), safariSvg, "utf8");
@@ -64,8 +63,8 @@ async function generateManifest() {
     description: "Generate and publish your portfolio for free.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0b0b0b",
-    theme_color: "#f5a300",
+    background_color: "#1b1238",
+    theme_color: "#ffb400",
     icons: [
       { src: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
@@ -98,9 +97,9 @@ async function copyShortcutFavicons() {
 
 async function main() {
   try {
-    await fs.access(sourcePngPath);
+    await fs.access(sourcePath);
   } catch {
-    console.error(`Source logo not found at: ${sourcePngPath}`);
+    console.error(`Source logo not found at: ${sourcePath}`);
     process.exit(1);
   }
 
@@ -112,7 +111,7 @@ async function main() {
   await generateManifest();
   await copyShortcutFavicons();
 
-  console.log("Favicons generated successfully from src/public/logo.png");
+  console.log("Favicons generated successfully from src/public/logo.svg");
 }
 
 main().catch((error) => {

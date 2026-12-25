@@ -27,6 +27,14 @@ import {
   TimelineTemplate
 } from "@/components/portfolio/modern-templates";
 import {
+  BeatTemplate,
+  BoardTemplate,
+  BugsTemplate,
+  GardenTemplate,
+  TowerTemplate,
+  VaultTemplate
+} from "@/components/portfolio/party-templates";
+import {
   DetectiveTemplate,
   MatchTemplate,
   RacerTemplate,
@@ -44,6 +52,12 @@ import { cn } from "@/lib/utils";
 
 /** `topbar: false` templates include their own header. */
 const templates: Record<TemplateId, { component: ComponentType<TemplateProps>; topbar: boolean }> = {
+  tower: { component: TowerTemplate, topbar: false },
+  board: { component: BoardTemplate, topbar: false },
+  beat: { component: BeatTemplate, topbar: false },
+  vault: { component: VaultTemplate, topbar: false },
+  garden: { component: GardenTemplate, topbar: false },
+  bugs: { component: BugsTemplate, topbar: false },
   village: { component: VillageTemplate, topbar: false },
   racer: { component: RacerTemplate, topbar: false },
   match: { component: MatchTemplate, topbar: false },

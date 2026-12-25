@@ -64,7 +64,7 @@ export const metadata: Metadata = {
       {
         rel: "mask-icon",
         url: "/icons/safari-pinned-tab.svg",
-        color: "#f5a300"
+        color: "#ffb400"
       }
     ]
   },
@@ -84,8 +84,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5a300" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0b0b" }
+    { media: "(prefers-color-scheme: light)", color: "#ffb400" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1238" }
   ]
 };
 
