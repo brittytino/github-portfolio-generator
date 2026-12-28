@@ -197,6 +197,9 @@ export default function HomePage() {
           <a href={REPOSITORY} className="hover:underline">
             Source code
           </a>
+          <a href="https://tinobritty.in" className="hover:underline">
+            Made by Tino Britty
+          </a>
         </nav>
       </footer>
     </div>
